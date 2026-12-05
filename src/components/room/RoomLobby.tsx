@@ -8,6 +8,7 @@ import {
   Link2,
   LoaderCircle,
   LogOut,
+  Play,
   Users,
   X,
 } from "lucide-react";
@@ -137,6 +138,7 @@ export function RoomLobby({ initialSnapshot }: { initialSnapshot: RoomSnapshot }
   const [copied, setCopied] = useState<"code" | "link" | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation>(null);
   const [pending, setPending] = useState<Confirmation>(null);
+  const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fatal, setFatal] = useState<string | null>(null);
 
@@ -154,6 +156,11 @@ export function RoomLobby({ initialSnapshot }: { initialSnapshot: RoomSnapshot }
   const roster = current.status === "FINISHED" ? sortStandings(players) : players;
   const seatsLeft = Math.max(0, current.maxPlayers - players.length);
   const needed = Math.max(0, current.minPlayers - players.length);
+  const playable = !terminal && current.status !== "WAITING";
+
+  useEffect(() => {
+    if (!fatal && playable) router.push(`/room/${current.code}/play`);
+  }, [fatal, playable, current.code, router]);
 
   useEffect(() => {
     mounted.current = true;
@@ -301,6 +308,25 @@ export function RoomLobby({ initialSnapshot }: { initialSnapshot: RoomSnapshot }
     setCopied(kind);
     if (copyTimer.current) clearTimeout(copyTimer.current);
     copyTimer.current = setTimeout(() => setCopied(null), 2400);
+  }
+
+  async function startMatch() {
+    setStarting(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/rooms/${current.code}/start`, { method: "POST" });
+      if (!response.ok) {
+        const data = (await response.json().catch(() => null)) as { error?: string } | null;
+        setError(data?.error ?? "Couldn't start the match.");
+        setStarting(false);
+        return;
+      }
+      await refresh();
+      setStarting(false);
+    } catch {
+      setError("Network error. Try again.");
+      setStarting(false);
+    }
   }
 
   async function leaveRoom() {
@@ -602,7 +628,7 @@ export function RoomLobby({ initialSnapshot }: { initialSnapshot: RoomSnapshot }
 
             <p className="app-build-note">
               <span className="live-dot" aria-hidden="true" />
-              Early build — the lobby, presence and scoring are live. Round play is next.
+              Round play is live — answers, reveals and scores are all server-controlled.
             </p>
           </section>
 
@@ -610,12 +636,31 @@ export function RoomLobby({ initialSnapshot }: { initialSnapshot: RoomSnapshot }
             <section className="room-panel room-controls" aria-label="Room controls">
               <p className="app-eyebrow">YOUR CONTROLS</p>
 
-              {you.isHost && current.status === "WAITING" && (
-                <p className="room-control-note">
-                  {needed > 0
-                    ? `You're hosting. ${needed} more ${needed === 1 ? "player" : "players"} needed before the match can start.`
-                    : "You're hosting. Match start arrives with round play in the next build."}
-                </p>
+              {current.status === "WAITING" && (
+                <>
+                  <p className="room-control-note">
+                    {you.isHost
+                      ? needed > 0
+                        ? `You're hosting. ${needed} more ${needed === 1 ? "player" : "players"} needed before the match can start.`
+                        : "You're hosting. Everyone's in — start when the group is ready."
+                      : "Waiting for the host to start the match."}
+                  </p>
+                  {you.isHost && (
+                    <button
+                      type="button"
+                      className="app-btn app-btn-primary room-control-btn"
+                      onClick={() => void startMatch()}
+                      disabled={!snapshot.canStart || starting}
+                    >
+                      {starting ? (
+                        <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                      ) : (
+                        <Play aria-hidden="true" className="size-4" />
+                      )}
+                      {starting ? "Starting…" : "Start match"}
+                    </button>
+                  )}
+                </>
               )}
 
               {confirmation === "leave" ? (
