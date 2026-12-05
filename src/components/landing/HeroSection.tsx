@@ -1,0 +1,133 @@
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
+import { Sparkles } from "lucide-react";
+
+import { Magnetic } from "@/components/animations/Magnetic";
+import { FloatingElements } from "@/components/landing/FloatingElements";
+import { ScrollIndicator } from "@/components/landing/ScrollIndicator";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { CHAOS_EASE } from "@/lib/motion";
+
+const headlineContainer = {
+  hidden: {},
+  show: {
+    transition: { staggerChildren: 0.075, delayChildren: 0.1 },
+  },
+};
+
+const wordVariant = {
+  hidden: { y: "118%", rotate: 3 },
+  show: {
+    y: "0%",
+    rotate: 0,
+    transition: { duration: 0.95, ease: CHAOS_EASE },
+  },
+};
+
+function Word({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <span className="hero-word-mask">
+      <motion.span variants={wordVariant} className={`hero-word ${className ?? ""}`}>
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+export function HeroSection() {
+  const reduce = useReducedMotion();
+
+  return (
+    <section id="top" className="hero relative isolate">
+      <div className="hero-atmosphere" aria-hidden="true" />
+      <div className="hero-gridlines" aria-hidden="true" />
+      <div className="hero-particles" aria-hidden="true">
+        {Array.from({ length: 14 }).map((_, index) => (
+          <span key={index} />
+        ))}
+      </div>
+
+      <div className="container-page relative z-10 flex min-h-svh flex-col justify-center pb-20 pt-28 sm:pb-16 sm:pt-32">
+        <div className="hero-badge">
+          <span className="live-dot" aria-hidden="true" />
+          <span>Four games. One group chat.</span>
+        </div>
+
+        <motion.h1
+          className="hero-type mt-6 sm:mt-8"
+          aria-label="Your friends. Your rules. Your chaos."
+          variants={headlineContainer}
+          initial={reduce ? false : "hidden"}
+          animate="show"
+        >
+          <span className="hero-line">
+            <Word>YOUR</Word>
+            <Word className="hero-word--violet">FRIENDS.</Word>
+          </span>
+          <span className="hero-line">
+            <Word>YOUR</Word>
+            <Word className="hero-word--coral">RULES.</Word>
+          </span>
+          <span className="hero-line">
+            <Word>YOUR</Word>
+            <Word className="hero-word--chaos">CHAOS.</Word>
+          </span>
+          <span className="hero-spark" aria-hidden="true">
+            <Sparkles className="size-full" strokeWidth={1.4} />
+          </span>
+        </motion.h1>
+
+        <div className="mt-8 grid items-end gap-10 sm:mt-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
+          <div className="max-w-xl">
+            <p className="text-[0.98rem] leading-relaxed text-muted sm:text-[1.08rem]">
+              The ultimate playground for your group chat. Challenge your
+              friends, expose their personalities and find out who actually
+              deserves bragging rights.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Magnetic>
+                <ButtonLink href="/create-room" size="large">
+                  Create a Room
+                </ButtonLink>
+              </Magnetic>
+              <Magnetic strength={6}>
+                <ButtonLink href="/join" variant="ghost" size="large" icon={false}>
+                  Join a Room
+                  <span aria-hidden="true" className="ml-1 text-highlight">
+                    →
+                  </span>
+                </ButtonLink>
+              </Magnetic>
+            </div>
+
+            <p className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted/90">
+              <span>No sign-up</span>
+              <span aria-hidden="true" className="size-1 rounded-full bg-muted/50" />
+              <span>6-character rooms</span>
+              <span aria-hidden="true" className="size-1 rounded-full bg-muted/50" />
+              <span>Built for phones</span>
+            </p>
+          </div>
+
+          <div className="hidden lg:block">
+            <FloatingElements />
+          </div>
+        </div>
+
+        <div className="mt-10 lg:hidden">
+          <FloatingElements compact />
+        </div>
+      </div>
+
+      <ScrollIndicator />
+    </section>
+  );
+}

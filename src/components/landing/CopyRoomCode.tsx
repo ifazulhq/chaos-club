@@ -1,0 +1,70 @@
+"use client";
+
+import { Check, Copy } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+
+const SAMPLE_CODE = "CH4OS7";
+
+export function CopyRoomCode() {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    return () => window.clearTimeout(timer.current);
+  }, []);
+
+  async function copyCode() {
+    try {
+      await navigator.clipboard.writeText(SAMPLE_CODE);
+    } catch {
+      const field = document.createElement("textarea");
+      field.value = SAMPLE_CODE;
+      field.setAttribute("readonly", "");
+      field.style.position = "absolute";
+      field.style.left = "-9999px";
+      document.body.appendChild(field);
+      field.select();
+      document.execCommand("copy");
+     document.body.removeChild(field);
+    }
+
+    setCopied(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), 2000);
+  }
+
+  return (
+    <div className="invite-panel">
+      <div className="invite-panel-top">
+        <span className="mini-label">Room code · sample</span>
+        <span className="invite-live">
+          <span className="live-dot" aria-hidden="true" /> waiting for friends
+        </span>
+      </div>
+
+      <div className="invite-code-row">
+        <span className="invite-code" aria-label={`Sample room code ${SAMPLE_CODE}`}>
+          {SAMPLE_CODE}
+        </span>
+        <button
+          type="button"
+          className="invite-copy"
+          onClick={copyCode}
+          data-copied={copied || undefined}
+        >
+          {copied ? (
+            <Check aria-hidden="true" className="size-3.5" />
+          ) : (
+            <Copy aria-hidden="true" className="size-3.5" />
+          )}
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+
+      <span className="invite-link">chaos.club/join · one link, zero friction</span>
+      <span role="status" className="sr-only">
+        {copied ? "Sample room code copied to clipboard" : ""}
+      </span>
+    </div>
+  );
+}
