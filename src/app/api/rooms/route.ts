@@ -1,45 +1,54 @@
 import { NextResponse } from "next/server";
 
-import { readGuest, roomsBackendConfigured } from "@/lib/guest";
 import { readJson, validationResponse } from "@/lib/http";
+import { broadcastRoomUpdate } from "@/lib/realtime/broadcast";
+import {
+  assertSameOrigin,
+  clientIp,
+  enforceRateLimit,
+  requireGuest,
+  roomErrorResponse,
+  roomJson,
+} from "@/lib/rooms/api";
+import { createRoomForGuest, syncGuest } from "@/lib/rooms/service";
 import { roomSetupSchema } from "@/lib/validation";
 
-const headers = { "Cache-Control": "no-store" };
-
 export async function POST(request: Request) {
-  const guest = await readGuest();
-  if (!guest) {
-    return NextResponse.json(
-      { code: "NO_GUEST", error: "Set a nickname before creating a room." },
-      { status: 401, headers },
-    );
-  }
+  try {
+    assertSameOrigin(request);
+    const guest = await requireGuest();
 
-  const body = await readJson(request);
-  if (body === null) {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers });
-  }
+    const body = await readJson(request);
+    if (body === null) {
+      return NextResponse.json(
+        { error: "Invalid request body." },
+        { status: 400, headers: { "Cache-Control": "no-store" } },
+      );
+    }
 
-  const parsed = roomSetupSchema.safeParse(body);
-  if (!parsed.success) {
-    return validationResponse(parsed.error);
-  }
+    const parsed = roomSetupSchema.safeParse(body);
+    if (!parsed.success) {
+      return validationResponse(parsed.error);
+    }
 
-  if (!roomsBackendConfigured()) {
-    return NextResponse.json(
-      {
-        code: "ROOMS_NOT_CONFIGURED",
-        error: "Rooms aren't live yet. The game server isn't connected.",
-      },
-      { status: 503, headers },
-    );
-  }
+    const ip = clientIp(request);
+    await enforceRateLimit([
+      { key: `room:create:guest:${guest.id}`, limit: 5, windowSeconds: 60 },
+      { key: `room:create:ip:${ip}`, limit: 10, windowSeconds: 60 },
+    ]);
 
-  return NextResponse.json(
-    {
-      code: "ROOMS_NOT_AVAILABLE",
-      error: "Room creation isn't available in this build yet.",
-    },
-    { status: 501, headers },
-  );
+    await syncGuest(guest);
+
+    const room = await createRoomForGuest({
+      hostId: guest.id,
+      game: parsed.data.game,
+      maxPlayers: parsed.data.maxPlayers,
+    });
+
+    void broadcastRoomUpdate(room.signal);
+
+    return roomJson({ roomCode: room.code }, 201);
+  } catch (error) {
+    return roomErrorResponse(error);
+  }
 }

@@ -223,7 +223,7 @@ export function JoinRoomForm() {
 
         <p className="app-build-note">
           <span aria-hidden="true" className="live-dot" />
-          Early build — guest profiles are live; rooms connect with the backend.
+          Rooms are live — guest profiles, presence and server-counted scores included.
         </p>
       </aside>
     </div>

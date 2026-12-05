@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 
 import { AVATAR_IDS } from "@/config/avatars";
+import { hasSupabaseServerEnv } from "@/lib/env";
 import type { Guest, GuestProfileInput } from "@/lib/guest-shared";
 
 export const GUEST_COOKIE = "chaos_guest";
@@ -10,7 +11,7 @@ const MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 
 const payloadSchema = z.object({
   v: z.literal(1),
-  id: z.string().min(1),
+  id: z.uuid(),
   nickname: z.string().min(1).max(32),
   avatar: z.enum(AVATAR_IDS),
   createdAt: z.number(),
@@ -84,6 +85,5 @@ export const guestCookieOptions = {
 };
 
 export function roomsBackendConfigured() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
-  return Boolean(url && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  return hasSupabaseServerEnv();
 }

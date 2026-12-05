@@ -1,8 +1,17 @@
+export const GAME_SLUGS = [
+  "would-you-rather",
+  "most-likely-to",
+  "guess-the-friend",
+  "rapid-fire-trivia",
+] as const;
+
+export type GameSlug = (typeof GAME_SLUGS)[number];
+
 export type GameTone = "violet" | "coral" | "lime";
 export type GameArt = "wyr" | "mlt" | "gtf" | "trivia";
 
 export type Game = {
-  slug: string;
+  slug: GameSlug;
   index: string;
   name: string;
   shortName: string;

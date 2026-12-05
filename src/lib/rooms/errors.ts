@@ -1,0 +1,101 @@
+type ErrorDefinition = {
+  status: number;
+  code: string;
+  message: string;
+};
+
+const DEFINITIONS: Record<string, ErrorDefinition> = {
+  ROOM_NOT_FOUND: { status: 404, code: "ROOM_NOT_FOUND", message: "That room code doesn't exist." },
+  ROUND_NOT_FOUND: { status: 500, code: "ROUND_NOT_FOUND", message: "The current round could not be found." },
+  ROOM_CLOSED: { status: 410, code: "ROOM_CLOSED", message: "That room has closed." },
+  ROOM_ALREADY_STARTED: {
+    status: 409,
+    code: "ROOM_ALREADY_STARTED",
+    message: "That game has already started.",
+  },
+  ROOM_FULL: { status: 409, code: "ROOM_FULL", message: "That room is full." },
+  ROOM_EXPIRED: { status: 410, code: "ROOM_EXPIRED", message: "That room expired before anyone joined." },
+  ROOM_NOT_WAITING: { status: 409, code: "ROOM_NOT_WAITING", message: "That room is already in progress." },
+  NOT_HOST: { status: 403, code: "NOT_HOST", message: "Only the host can do that." },
+  NOT_MEMBER: { status: 403, code: "NOT_MEMBER", message: "You're not in this room." },
+  NOT_ENOUGH_PLAYERS: {
+    status: 409,
+    code: "NOT_ENOUGH_PLAYERS",
+    message: "The room needs more players before the game can start.",
+  },
+  SUBMISSIONS_CLOSED: { status: 409, code: "SUBMISSIONS_CLOSED", message: "Submissions are closed." },
+  ROUND_CLOSED: { status: 409, code: "ROUND_CLOSED", message: "That round has closed." },
+  GUESSES_CLOSED: { status: 409, code: "GUESSES_CLOSED", message: "Guesses are closed." },
+  SELF_VOTE: { status: 422, code: "SELF_VOTE", message: "Vote for someone else." },
+  SELF_GUESS: { status: 422, code: "SELF_GUESS", message: "Pick someone else." },
+  OWN_OPTION: { status: 422, code: "OWN_OPTION", message: "Your own answer isn't in the list." },
+  INVALID_TARGET: { status: 422, code: "INVALID_TARGET", message: "That player isn't in the room." },
+  INVALID_OPTION: { status: 422, code: "INVALID_OPTION", message: "That answer isn't in this round." },
+  INVALID_PAYLOAD: { status: 422, code: "INVALID_PAYLOAD", message: "That answer isn't valid." },
+  INVALID_NICKNAME: { status: 422, code: "INVALID_NICKNAME", message: "Use a nickname between 2 and 16 characters." },
+  INVALID_AVATAR: { status: 422, code: "INVALID_AVATAR", message: "Pick one of the available avatars." },
+  INVALID_CODE: {
+    status: 422,
+    code: "INVALID_CODE",
+    message: "Room codes are exactly 6 letters or numbers.",
+  },
+  INVALID_PLAYER_LIMIT: { status: 422, code: "INVALID_PLAYER_LIMIT", message: "That player limit isn't valid for this game." },
+  INVALID_GUEST: { status: 401, code: "INVALID_GUEST", message: "Set a nickname before joining a room." },
+  GUEST_NOT_FOUND: { status: 401, code: "GUEST_NOT_FOUND", message: "Set a nickname before joining a room." },
+  GAME_NOT_FOUND: { status: 400, code: "GAME_NOT_FOUND", message: "That game doesn't exist." },
+  GAME_NOT_SUPPORTED: { status: 500, code: "GAME_NOT_SUPPORTED", message: "That game isn't supported by the room server." },
+  ROOMS_NOT_CONFIGURED: {
+    status: 503,
+    code: "ROOMS_NOT_CONFIGURED",
+    message: "Rooms aren't live yet. The game server isn't connected.",
+  },
+};
+
+const KEYS_BY_LENGTH = Object.keys(DEFINITIONS).sort((a, b) => b.length - a.length);
+
+export class RoomApiError extends Error {
+  status: number;
+  code: string;
+  headers?: Record<string, string>;
+
+  constructor(status: number, code: string, message: string, headers?: Record<string, string>) {
+    super(message);
+    this.name = "RoomApiError";
+    this.status = status;
+    this.code = code;
+    this.headers = headers;
+  }
+}
+
+export function roomErrorFrom(error: unknown): RoomApiError {
+  if (error instanceof RoomApiError) return error;
+
+  const candidate = error as { message?: unknown; code?: unknown; details?: unknown };
+  const message = typeof candidate?.message === "string" ? candidate.message : String(error);
+  const code = typeof candidate?.code === "string" ? candidate.code : "";
+
+  if (
+    code === "PGRST202" ||
+    code === "42P01" ||
+    message.includes("Could not find the function") ||
+    message.includes("environment is incomplete")
+  ) {
+    return new RoomApiError(
+      503,
+      "ROOMS_NOT_CONFIGURED",
+      "Rooms aren't live yet. The game server isn't connected.",
+    );
+  }
+
+  const key = KEYS_BY_LENGTH.find((candidateKey) => message.includes(candidateKey));
+  if (key) {
+    const definition = DEFINITIONS[key];
+    return new RoomApiError(definition.status, definition.code, definition.message);
+  }
+
+  return new RoomApiError(
+    500,
+    "ROOM_SERVER_ERROR",
+    "The room server hit an unexpected error. Try again.",
+  );
+}

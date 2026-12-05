@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 import { AVATAR_IDS } from "@/config/avatars";
-import { getGame } from "@/config/games";
+import { GAME_SLUGS, getGame } from "@/config/games";
+import type { GameSlug } from "@/lib/rooms/types";
 
 const nickname = z
   .string()
@@ -13,9 +14,7 @@ const avatar = z.enum(AVATAR_IDS);
 
 export const profileSchema = z.object({ nickname, avatar });
 
-const gameSlug = z.string().refine((value) => Boolean(getGame(value)), {
-  message: "Choose one of the four games.",
-});
+const gameSlug = z.enum(GAME_SLUGS);
 
 const maxPlayers = z
   .number()
@@ -49,6 +48,41 @@ export const joinRoomSchema = z.object({
   avatar,
 });
 
+const wyrSubmissionSchema = z.object({
+  choice: z.enum(["A", "B"]),
+});
+
+const mltSubmissionSchema = z.object({
+  targetGuestId: z.uuid(),
+});
+
+const gtfSubmissionSchema = z.object({
+  text: z.string().trim().min(1, "Write an answer first.").max(180, "Keep answers under 180 characters."),
+});
+
+const triviaSubmissionSchema = z.object({
+  choiceIndex: z.number().int().min(0).max(3),
+});
+
+export const guessSchema = z.object({
+  optionId: z.uuid(),
+  authorGuestId: z.uuid(),
+});
+
+export function submissionSchemaFor(game: GameSlug) {
+  switch (game) {
+    case "would-you-rather":
+      return wyrSubmissionSchema;
+    case "most-likely-to":
+      return mltSubmissionSchema;
+    case "guess-the-friend":
+      return gtfSubmissionSchema;
+    case "rapid-fire-trivia":
+      return triviaSubmissionSchema;
+  }
+}
+
 export type ProfileInput = z.infer<typeof profileSchema>;
 export type CreateRoomInput = z.infer<typeof createRoomSchema>;
 export type JoinRoomInput = z.infer<typeof joinRoomSchema>;
+export type GuessInput = z.infer<typeof guessSchema>;

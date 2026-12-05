@@ -65,7 +65,7 @@ export function CreateRoomForm() {
   function chooseGame(slug: string) {
     const next = getGame(slug);
     if (!next) return;
-    setValue("game", slug, { shouldValidate: true });
+    setValue("game", next.slug, { shouldValidate: true });
     if (maxPlayers < next.minPlayers || maxPlayers > next.maxPlayers) {
       setValue("maxPlayers", next.maxPlayers, { shouldValidate: true });
     }
