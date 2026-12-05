@@ -41,6 +41,16 @@
     color-scheme: dark;
   }
 
+  html[data-theme="light"] {
+    background-color: #f4f1ec;
+    color-scheme: light;
+  }
+
+  html[data-theme="light"] body {
+    background-color: #f4f1ec;
+    color: #17151f;
+  }
+
   body {
     min-height: 100svh;
     background-color: var(--color-ink);
@@ -112,6 +122,19 @@
 }
 
 /* Shared interface primitives */
+
+.brand-mark {
+  color: var(--brand-fg, var(--color-paper));
+}
+
+.brand-mark-accent {
+  color: var(--brand-accent, var(--color-highlight));
+}
+
+.brand-mark-beta {
+  border-color: var(--brand-line, var(--color-line));
+  color: var(--brand-muted, var(--color-muted));
+}
 
 .skip-link {
   position: fixed;

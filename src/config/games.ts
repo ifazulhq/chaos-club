@@ -11,6 +11,8 @@ export type Game = {
   tone: GameTone;
   art: GameArt;
   players: string;
+  minPlayers: number;
+  maxPlayers: number;
   duration: string;
   rules: readonly string[];
   meta: string;
@@ -29,6 +31,8 @@ export const GAMES: readonly Game[] = [
     tone: "violet",
     art: "wyr",
     players: "3–8 players",
+    minPlayers: 3,
+    maxPlayers: 8,
     duration: "~8 min",
     meta: "Voting",
     rules: [
@@ -49,6 +53,8 @@ export const GAMES: readonly Game[] = [
     tone: "coral",
     art: "mlt",
     players: "4–8 players",
+    minPlayers: 4,
+    maxPlayers: 8,
     duration: "~7 min",
     meta: "Social",
     rules: [
@@ -69,6 +75,8 @@ export const GAMES: readonly Game[] = [
     tone: "coral",
     art: "gtf",
     players: "3–8 players",
+    minPlayers: 3,
+    maxPlayers: 8,
     duration: "~10 min",
     meta: "Deduction",
     rules: [
@@ -89,6 +97,8 @@ export const GAMES: readonly Game[] = [
     tone: "lime",
     art: "trivia",
     players: "2–8 players",
+    minPlayers: 2,
+    maxPlayers: 8,
     duration: "~6 min",
     meta: "Speed",
     rules: [

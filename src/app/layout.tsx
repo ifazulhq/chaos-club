@@ -50,16 +50,22 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#11111b",
-  colorScheme: "dark",
+  colorScheme: "dark light",
 };
+
+const themeScript = `(function(){try{var stored=localStorage.getItem("chaos-theme");var theme=stored==="light"||stored==="dark"?stored:"dark";document.documentElement.dataset.theme=theme;}catch(error){document.documentElement.dataset.theme="dark";}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${inter.variable}`}
       data-scroll-behavior="smooth"
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-svh bg-ink font-body text-paper antialiased">
         <a href="#main" className="skip-link">
           Skip to content

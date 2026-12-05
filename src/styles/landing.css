@@ -6,6 +6,12 @@
     var(--color-ink);
 }
 
+/* The landing page is always cinematic dark, even when the app theme is light. */
+html[data-theme="light"] body:has(.landing) {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
 .landing::after {
   content: "";
   position: fixed;

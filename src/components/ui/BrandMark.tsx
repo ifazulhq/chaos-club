@@ -13,7 +13,7 @@ export function BrandMark({ className, compact = false }: BrandMarkProps) {
       href="/"
       aria-label="CHAOS CLUB home"
       className={cn(
-        "group inline-flex items-center gap-2.5 rounded-full text-paper",
+        "brand-mark group inline-flex items-center gap-2.5 rounded-full",
         className,
       )}
     >
@@ -32,9 +32,9 @@ export function BrandMark({ className, compact = false }: BrandMarkProps) {
       </span>
       <span className="flex items-baseline gap-1.5 font-display text-[1.05rem] font-bold uppercase leading-none tracking-[-0.04em]">
         <span>Chaos</span>
-        <span className="text-highlight">Club</span>
+        <span className="brand-mark-accent">Club</span>
         {!compact && (
-          <span className="ml-1 hidden rounded-full border border-line px-1.5 py-0.5 text-[0.55rem] font-medium tracking-[0.16em] text-muted sm:inline">
+          <span className="brand-mark-beta ml-1 hidden rounded-full border px-1.5 py-0.5 text-[0.55rem] font-medium tracking-[0.16em] sm:inline">
             BETA
           </span>
         )}
