@@ -40,5 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+.vercel
+.env*
 # keep the documented template in version control
 !.env.example
