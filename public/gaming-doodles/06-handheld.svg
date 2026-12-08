@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" fill="none">
+  <defs>
+    <radialGradient id="g6" cx="50%" cy="44%" r="54%">
+      <stop offset="0%" stop-color="rgba(196,241,107,0.18)"/>
+      <stop offset="100%" stop-color="rgba(17,17,27,0)"/>
+    </radialGradient>
+    <pattern id="d6" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="rgba(244,241,250,0.06)"/>
+    </pattern>
+  </defs>
+  <rect width="300" height="400" fill="#10101a"/>
+  <rect width="300" height="400" fill="url(#d6)"/>
+  <rect width="300" height="400" fill="url(#g6)"/>
+  <g stroke="rgba(244,241,250,0.16)" stroke-width="2" stroke-linecap="round">
+    <path d="M22 34V22H34M266 22H278V34M22 366V378H34M266 378H278V366"/>
+  </g>
+  <g opacity="0.72" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M84 68V84M76 76H92" stroke="#ff806b" stroke-width="2.5"/>
+    <circle cx="231" cy="72" r="5" stroke="#c4f16b" stroke-width="2.5" stroke-dasharray="3 3"/>
+    <path d="M73 292Q80 284 87 292T101 292" stroke="#c4f16b" stroke-width="2.2"/>
+    <path d="M246 253L252 260L246 267L240 260Z" stroke="#ff806b" stroke-width="2.2"/>
+  </g>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    
+      <rect x="86" y="88" width="128" height="196" rx="18" fill="#181726" stroke="#c4f16b" stroke-width="6"/>
+      <rect x="104" y="106" width="92" height="72" rx="8" fill="#10101a" stroke="#ff806b" stroke-width="4"/>
+      <path d="M116 146c12-18 22 14 34-6s20 14 34-4" stroke="#c4f16b" stroke-width="4.5"/>
+      <path d="M120 210v28M106 224h28" stroke="#f4f1fa" stroke-width="6"/>
+      <circle cx="176" cy="232" r="8" fill="#ff806b" stroke="#f4f1fa" stroke-width="3"/>
+      <circle cx="194" cy="214" r="8" fill="#c4f16b" stroke="#f4f1fa" stroke-width="3"/>
+      <path d="M138 262l14-6M158 262l14-6" stroke="rgba(244,241,250,0.6)" stroke-width="4"/>
+  </g>
+</svg>

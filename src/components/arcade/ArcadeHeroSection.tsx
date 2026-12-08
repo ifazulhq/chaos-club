@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Cpu, Hand, MousePointer2, Pause, Play, Sparkles } from "lucide-react";
+import { Hand, MousePointer2, Pause, Play, Sparkles } from "lucide-react";
 import Image from "next/image";
 import {
   useCallback,
@@ -29,7 +29,7 @@ import {
   type SafeBox,
 } from "@/lib/trail-geometry";
 
-const TRAIL_ROTATIONS = [-5, 3.5, -3, 5, -4.5, 2.5, -2] as const;
+const TRAIL_ROTATIONS = [-5.5, 4, -3.5, 5.5, -4.5, 3, -2.5] as const;
 
 const headlineContainer = {
   hidden: {},
@@ -70,6 +70,23 @@ function clampDrift(delta: number) {
   return Math.max(-10, Math.min(10, delta));
 }
 
+function createShuffledIndices(count: number, avoidFirst: number): number[] {
+  const pool = Array.from({ length: count }, (_, idx) => idx);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = pool[i];
+    pool[i] = pool[j];
+    pool[j] = tmp;
+  }
+  if (pool.length > 1 && pool[0] === avoidFirst) {
+    const last = pool.length - 1;
+    const tmp = pool[0];
+    pool[0] = pool[last];
+    pool[last] = tmp;
+  }
+  return pool;
+}
+
 export function ArcadeHeroSection() {
   const motionReduce = useReducedMotion();
   const env = useTrailEnvironment();
@@ -86,7 +103,8 @@ export function ArcadeHeroSection() {
   const lastAnchorRef = useRef<Point | null>(null);
   const lastPointerRef = useRef<Point | null>(null);
   const lastSpawnAtRef = useRef(0);
-  const nextSeqRef = useRef(0);
+  const shuffledBagRef = useRef<number[]>([]);
+  const lastPickedRef = useRef(-1);
   const nextIdRef = useRef(1);
   const timersRef = useRef<Map<number, number>>(new Map());
 
@@ -94,6 +112,18 @@ export function ArcadeHeroSection() {
   const minDistance = env.isLowPower ? 122 : 88;
   const minIntervalMs = env.isLowPower ? 155 : 100;
   const lingerMs = env.isLowPower ? 540 : 720;
+
+  const drawRandomDoodleIndex = useCallback(() => {
+    if (shuffledBagRef.current.length === 0) {
+      shuffledBagRef.current = createShuffledIndices(
+        GAMING_TRAIL_IMAGES.length,
+        lastPickedRef.current,
+      );
+    }
+    const picked = shuffledBagRef.current.shift() ?? 0;
+    lastPickedRef.current = picked;
+    return picked;
+  }, []);
 
   const handleTogglePause = useCallback(() => {
     const nextPaused = !paused;
@@ -279,8 +309,7 @@ export function ArcadeHeroSection() {
       const driftX = prevPointer ? clampDrift((rawX - prevPointer.x) * 0.25) : 0;
       const driftY = prevPointer ? clampDrift((rawY - prevPointer.y) * 0.25) : 0;
 
-      const idx = nextSeqRef.current % GAMING_TRAIL_IMAGES.length;
-      nextSeqRef.current = (idx + 1) % GAMING_TRAIL_IMAGES.length;
+      const idx = drawRandomDoodleIndex();
 
       lastAnchorRef.current = { x: rawX, y: rawY };
       lastSpawnAtRef.current = now;
@@ -301,6 +330,7 @@ export function ArcadeHeroSection() {
       env.isCoarsePointer,
       minIntervalMs,
       minDistance,
+      drawRandomDoodleIndex,
       lingerMs,
       maxActive,
       spawnCard,
@@ -316,10 +346,7 @@ export function ArcadeHeroSection() {
   const triggerMobileTapPreview = useCallback(
     (clientX?: number, clientY?: number, forcedIndex?: number) => {
       const idx =
-        typeof forcedIndex === "number"
-          ? forcedIndex
-          : nextSeqRef.current % GAMING_TRAIL_IMAGES.length;
-      nextSeqRef.current = (idx + 1) % GAMING_TRAIL_IMAGES.length;
+        typeof forcedIndex === "number" ? forcedIndex : drawRandomDoodleIndex();
 
       if (reducedMotion) {
         setActiveIndex(idx);
@@ -367,7 +394,7 @@ export function ArcadeHeroSection() {
         limit: 1,
       });
     },
-    [reducedMotion, spawnCard],
+    [drawRandomDoodleIndex, reducedMotion, spawnCard],
   );
 
   const handleTouchStageTap = useCallback(
@@ -379,9 +406,15 @@ export function ArcadeHeroSection() {
   );
 
   const handleDockSelect = useCallback(
-    (index: number) => {
-      nextSeqRef.current = (index + 1) % GAMING_TRAIL_IMAGES.length;
+    (index: number, buttonEl?: HTMLButtonElement | null) => {
+      lastPickedRef.current = index;
       setActiveIndex(index);
+
+      buttonEl?.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "nearest",
+        inline: "nearest",
+      });
 
       if (reducedMotion) return;
 
@@ -435,6 +468,7 @@ export function ArcadeHeroSection() {
   );
 
   const activeImage = GAMING_TRAIL_IMAGES[activeIndex];
+  const totalCountLabel = String(GAMING_TRAIL_IMAGES.length).padStart(2, "0");
 
   const modeLabel = useMemo(() => {
     if (reducedMotion) return "Reduced motion · Static gallery";
@@ -446,6 +480,7 @@ export function ArcadeHeroSection() {
 
   const visibleItems = paused || reducedMotion ? [] : items;
   const showIdlePrompt = !reducedMotion && !paused && visibleItems.length === 0;
+  const shouldPulsePhrases = !reducedMotion && !env.isLowPower;
 
   return (
     <section
@@ -488,10 +523,15 @@ export function ArcadeHeroSection() {
           <div className="arcade-stage-grid">
             {/* Protected Editorial & CTA Safe Zone */}
             <div className="arcade-copy-zone" data-trail-safe="true">
-              <div className="hero-badge">
-                <span className="live-dot" aria-hidden="true" />
-                <span>Four games. One group chat.</span>
-              </div>
+              <p
+                className={
+                  shouldPulsePhrases
+                    ? "arcade-status-phrase"
+                    : "arcade-status-phrase arcade-status-phrase--steady"
+                }
+              >
+                Four games. One group chat.
+              </p>
 
               <motion.h1
                 className="arcade-hero-type mt-5 sm:mt-6"
@@ -519,8 +559,8 @@ export function ArcadeHeroSection() {
 
               <p className="mt-5 max-w-md text-[0.95rem] leading-relaxed text-muted sm:text-[1.03rem]">
                 The ultimate multiplayer playground for your group chat. Sweep
-                across the gaming arena to trace tonight&apos;s lineup, then drop
-                a six-character room code and play.
+                across the gaming arena to trace tonight&apos;s doodle deck,
+                then drop a six-character room code and play.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -563,14 +603,16 @@ export function ArcadeHeroSection() {
             <div className="arcade-open-field hidden lg:flex">
               {reducedMotion ? (
                 <div className="arcade-static-spotlight" data-trail-safe="true">
-                  <figure className={`trail-card trail-card--static tone-${activeImage.tone}`}>
+                  <figure
+                    className={`trail-card trail-card--static tone-${activeImage.tone}`}
+                  >
                     <div className="trail-card-frame">
                       <Image
                         src={activeImage.src}
                         alt={activeImage.alt}
                         width={activeImage.width}
                         height={activeImage.height}
-                        sizes="184px"
+                        unoptimized
                         className="trail-card-img"
                       />
                       <div className="trail-card-scrim" />
@@ -585,7 +627,7 @@ export function ArcadeHeroSection() {
                     </div>
                   </figure>
                   <p className="mt-3 text-center text-xs text-muted">
-                    Select any gaming card below to preview
+                    Select any gaming doodle below to preview
                   </p>
                 </div>
               ) : (
@@ -601,7 +643,7 @@ export function ArcadeHeroSection() {
                   <div className="arcade-reticle-core">
                     <MousePointer2 className="size-4 text-highlight" />
                     <span>Move cursor across the arena</span>
-                    <small>Gaming photo trail follows your path</small>
+                    <small>Random gaming doodles follow your path</small>
                   </div>
                 </div>
               )}
@@ -612,7 +654,7 @@ export function ArcadeHeroSection() {
               ref={touchStageRef}
               role="button"
               tabIndex={0}
-              aria-label="Tap to preview gaming photography cards"
+              aria-label="Tap to preview gaming doodle cards"
               className="arcade-touch-stage lg:hidden"
               onPointerDown={handleTouchStageTap}
               onKeyDown={(event) => {
@@ -633,7 +675,7 @@ export function ArcadeHeroSection() {
                         alt={activeImage.alt}
                         width={activeImage.width}
                         height={activeImage.height}
-                        sizes="136px"
+                        unoptimized
                         className="trail-card-img"
                       />
                       <div className="trail-card-scrim" />
@@ -655,10 +697,9 @@ export function ArcadeHeroSection() {
                   }`}
                 >
                   <Hand className="size-4 text-highlight" aria-hidden="true" />
-                  <span>Tap anywhere here to preview gaming cards</span>
+                  <span>Tap anywhere here to preview gaming doodles</span>
                   <small>
-                    {activeImage.index} / 0{GAMING_TRAIL_IMAGES.length} ·{" "}
-                    {activeImage.title}
+                    {activeImage.index} / {totalCountLabel} · {activeImage.title}
                   </small>
                 </div>
               )}
@@ -668,17 +709,17 @@ export function ArcadeHeroSection() {
           {/* Protected Bottom HUD Dock */}
           <div className="arcade-hud" data-trail-safe="true">
             <div className="arcade-hud-status">
-              <span className="arcade-hud-pill">
-                {env.isLowPower ? (
-                  <Cpu className="size-3 text-highlight" aria-hidden="true" />
-                ) : (
-                  <span className="live-dot" aria-hidden="true" />
-                )}
-                <span>{modeLabel}</span>
+              <span
+                className={
+                  shouldPulsePhrases && !paused
+                    ? "arcade-status-phrase"
+                    : "arcade-status-phrase arcade-status-phrase--steady"
+                }
+              >
+                {modeLabel}
               </span>
               <span className="arcade-hud-active">
-                <strong>{activeImage.index}</strong> /{" "}
-                {String(GAMING_TRAIL_IMAGES.length).padStart(2, "0")} ·{" "}
+                <strong>{activeImage.index}</strong> / {totalCountLabel} ·{" "}
                 {activeImage.title}
               </span>
             </div>
@@ -687,7 +728,7 @@ export function ArcadeHeroSection() {
               <div
                 className="arcade-reel"
                 role="group"
-                aria-label="Gaming image sequence"
+                aria-label="Gaming doodle sequence"
               >
                 {GAMING_TRAIL_IMAGES.map((img, index) => {
                   const isActive = index === activeIndex;
@@ -695,7 +736,9 @@ export function ArcadeHeroSection() {
                     <button
                       key={img.id}
                       type="button"
-                      onClick={() => handleDockSelect(index)}
+                      onClick={(event) =>
+                        handleDockSelect(index, event.currentTarget)
+                      }
                       aria-label={`Preview ${img.title} (${img.tag})`}
                       aria-pressed={isActive}
                       className={`arcade-reel-item ${
@@ -707,7 +750,7 @@ export function ArcadeHeroSection() {
                         alt={img.alt}
                         width={img.width}
                         height={img.height}
-                        sizes="(max-width: 640px) 136px, 168px"
+                        unoptimized
                         loading={env.isLowPower ? "lazy" : "eager"}
                         className="arcade-reel-thumb"
                       />

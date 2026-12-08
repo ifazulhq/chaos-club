@@ -73,7 +73,7 @@ export function GamingTrailCard({
             alt=""
             width={image.width}
             height={image.height}
-            sizes="(max-width: 640px) 136px, 168px"
+            unoptimized
             decoding="async"
             loading="eager"
             draggable={false}

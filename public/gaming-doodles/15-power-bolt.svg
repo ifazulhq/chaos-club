@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" fill="none">
+  <defs>
+    <radialGradient id="g15" cx="50%" cy="44%" r="54%">
+      <stop offset="0%" stop-color="rgba(196,241,107,0.18)"/>
+      <stop offset="100%" stop-color="rgba(17,17,27,0)"/>
+    </radialGradient>
+    <pattern id="d15" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="rgba(244,241,250,0.06)"/>
+    </pattern>
+  </defs>
+  <rect width="300" height="400" fill="#10101a"/>
+  <rect width="300" height="400" fill="url(#d15)"/>
+  <rect width="300" height="400" fill="url(#g15)"/>
+  <g stroke="rgba(244,241,250,0.16)" stroke-width="2" stroke-linecap="round">
+    <path d="M22 34V22H34M266 22H278V34M22 366V378H34M266 378H278V366"/>
+  </g>
+  <g opacity="0.72" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M57 75V91M49 83H65" stroke="#ff806b" stroke-width="2.5"/>
+    <circle cx="258" cy="105" r="5" stroke="#c4f16b" stroke-width="2.5" stroke-dasharray="3 3"/>
+    <path d="M54 265Q61 257 68 265T82 265" stroke="#c4f16b" stroke-width="2.2"/>
+    <path d="M245 256L251 263L245 270L239 263Z" stroke="#ff806b" stroke-width="2.2"/>
+  </g>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    
+      <polygon points="150,82 224,124 224,224 150,266 76,224 76,124" fill="#181726" stroke="#c4f16b" stroke-width="6"/>
+      <polygon points="164,108 112,182 150,182 134,244 192,164 154,164" fill="#c4f16b" stroke="#f4f1fa" stroke-width="4.5"/>
+      <path d="M60 150l-14 0M240 198l14 0M72 246l-10 10M228 102l10-10" stroke="#ff806b" stroke-width="4"/>
+  </g>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" fill="none">
+  <defs>
+    <radialGradient id="g23" cx="50%" cy="44%" r="54%">
+      <stop offset="0%" stop-color="rgba(255,191,105,0.20)"/>
+      <stop offset="100%" stop-color="rgba(17,17,27,0)"/>
+    </radialGradient>
+    <pattern id="d23" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="rgba(244,241,250,0.06)"/>
+    </pattern>
+  </defs>
+  <rect width="300" height="400" fill="#10101a"/>
+  <rect width="300" height="400" fill="url(#d23)"/>
+  <rect width="300" height="400" fill="url(#g23)"/>
+  <g stroke="rgba(244,241,250,0.16)" stroke-width="2" stroke-linecap="round">
+    <path d="M22 34V22H34M266 22H278V34M22 366V378H34M266 378H278V366"/>
+  </g>
+  <g opacity="0.72" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M83 59V75M75 67H91" stroke="#9270ff" stroke-width="2.5"/>
+    <circle cx="230" cy="97" r="5" stroke="#ffbf69" stroke-width="2.5" stroke-dasharray="3 3"/>
+    <path d="M41 293Q48 285 55 293T69 293" stroke="#ffbf69" stroke-width="2.2"/>
+    <path d="M253 284L259 291L253 298L247 291Z" stroke="#9270ff" stroke-width="2.2"/>
+  </g>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    
+      <g transform="rotate(-14 116 156)">
+        <rect x="74" y="114" width="84" height="84" rx="14" fill="#181726" stroke="#ffbf69" stroke-width="5.5"/>
+        <circle cx="96" cy="136" r="6" fill="#9270ff"/>
+        <circle cx="136" cy="136" r="6" fill="#9270ff"/>
+        <circle cx="116" cy="156" r="6" fill="#f4f1fa"/>
+        <circle cx="96" cy="176" r="6" fill="#9270ff"/>
+        <circle cx="136" cy="176" r="6" fill="#9270ff"/>
+      </g>
+      <g transform="rotate(14 190 218)">
+        <rect x="148" y="176" width="84" height="84" rx="14" fill="#181726" stroke="#9270ff" stroke-width="5.5"/>
+        <circle cx="170" cy="198" r="6" fill="#f4f1fa"/>
+        <circle cx="210" cy="198" r="6" fill="#f4f1fa"/>
+        <circle cx="170" cy="238" r="6" fill="#f4f1fa"/>
+        <circle cx="210" cy="238" r="6" fill="#f4f1fa"/>
+      </g>
+  </g>
+</svg>

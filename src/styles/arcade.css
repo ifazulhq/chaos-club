@@ -411,20 +411,39 @@
   gap: 0.75rem;
 }
 
-.arcade-hud-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  border: 1px solid rgba(244, 241, 250, 0.12);
-  border-radius: 999px;
-  background: rgba(17, 17, 27, 0.65);
-  padding: 0.34rem 0.75rem;
+.arcade-status-phrase {
+  display: inline-block;
+  width: fit-content;
   font-family: var(--font-display);
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
+  color: var(--color-paper);
+  animation: arcade-phrase-glow 2.8s ease-in-out infinite;
+}
+
+.arcade-status-phrase--steady {
+  animation: none;
+  opacity: 0.88;
   color: var(--color-muted);
+  text-shadow: none;
+}
+
+@keyframes arcade-phrase-glow {
+  0%,
+  100% {
+    opacity: 0.5;
+    color: rgba(244, 241, 250, 0.7);
+    text-shadow: 0 0 4px rgba(196, 241, 107, 0.08);
+  }
+  50% {
+    opacity: 1;
+    color: #e6ffad;
+    text-shadow:
+      0 0 12px rgba(196, 241, 107, 0.72),
+      0 0 26px rgba(146, 112, 255, 0.44);
+  }
 }
 
 .arcade-hud-active {
@@ -447,19 +466,34 @@
 
 .arcade-reel {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.35rem;
+  max-width: min(100%, 20.5rem);
+  overflow-x: auto;
+  padding-block: 3px;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    black 90%,
+    transparent
+  );
+}
+
+.arcade-reel::-webkit-scrollbar {
+  display: none;
 }
 
 .arcade-reel-item {
   position: relative;
   width: 1.85rem;
   height: 2.45rem;
+  flex-shrink: 0;
   overflow: hidden;
   border: 1px solid rgba(244, 241, 250, 0.16);
   border-radius: 0.42rem;
   background: var(--color-ink-deep);
-  opacity: 0.55;
+  opacity: 0.58;
   cursor: pointer;
   transition:
     opacity 0.2s ease,
@@ -515,7 +549,8 @@
 
 .arcade-hero[data-low-power="true"] .hero-atmosphere::before,
 .arcade-hero[data-low-power="true"] .arcade-spark,
-.arcade-hero[data-low-power="true"] .arcade-reticle-ring {
+.arcade-hero[data-low-power="true"] .arcade-reticle-ring,
+.arcade-hero[data-low-power="true"] .arcade-status-phrase {
   animation: none;
 }
 
@@ -544,6 +579,15 @@
     align-items: flex-start;
   }
 
+  .arcade-hud-controls {
+    width: 100%;
+  }
+
+  .arcade-reel {
+    max-width: 100%;
+    flex: 1;
+  }
+
   .arcade-reel-item {
     width: 1.65rem;
     height: 2.2rem;
@@ -553,6 +597,7 @@
 @media (prefers-reduced-motion: reduce) {
   .arcade-spark,
   .arcade-reticle-ring,
+  .arcade-status-phrase,
   .arcade-hero .hero-atmosphere::before {
     animation: none !important;
   }
