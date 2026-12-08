@@ -97,10 +97,6 @@
     grid-template-columns: minmax(0, 29.5rem) minmax(0, 1fr);
     gap: 2.5rem;
   }
-
-  .arcade-touch-stage {
-    display: none;
-  }
 }
 
 .arcade-copy-zone {
@@ -198,7 +194,6 @@
 .arcade-touch-stage {
   position: relative;
   z-index: 5;
-  display: flex;
   min-height: 15.5rem;
   align-items: center;
   justify-content: center;
@@ -210,6 +205,18 @@
   touch-action: pan-y;
   cursor: pointer;
   transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+@media (max-width: 1023px) {
+  .arcade-touch-stage {
+    display: flex;
+  }
+}
+
+@media (min-width: 1024px) {
+  .arcade-touch-stage {
+    display: none;
+  }
 }
 
 .arcade-touch-stage:hover,
