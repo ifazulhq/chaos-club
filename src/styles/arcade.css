@@ -1,0 +1,553 @@
+/* Standalone /arcade landing page & cursor-following gaming photo trail */
+
+.arcade-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.arcade-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 35rem;
+  overflow: hidden;
+  border: 1px solid rgba(244, 241, 250, 0.11);
+  border-radius: 1.75rem;
+  background:
+    radial-gradient(60% 70% at 78% 36%, rgba(146, 112, 255, 0.12), transparent 70%),
+    radial-gradient(50% 60% at 22% 84%, rgba(255, 128, 107, 0.08), transparent 70%),
+    linear-gradient(160deg, rgba(24, 23, 37, 0.88), rgba(11, 11, 18, 0.94));
+  padding: clamp(1.35rem, 3vw, 2.5rem);
+  box-shadow:
+    0 2.5rem 6rem -2.5rem rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+}
+
+.arcade-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(244, 241, 250, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 241, 250, 0.035) 1px, transparent 1px);
+  background-size: 3.5rem 3.5rem;
+  mask-image: radial-gradient(ellipse 88% 82% at 62% 45%, black, transparent 84%);
+}
+
+.arcade-corner {
+  position: absolute;
+  z-index: 4;
+  width: 0.9rem;
+  height: 0.9rem;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.arcade-corner--tl {
+  top: 0.9rem;
+  left: 0.9rem;
+  border-top: 1.5px solid var(--color-highlight);
+  border-left: 1.5px solid var(--color-highlight);
+  border-top-left-radius: 0.25rem;
+}
+
+.arcade-corner--tr {
+  top: 0.9rem;
+  right: 0.9rem;
+  border-top: 1.5px solid var(--color-primary-soft);
+  border-right: 1.5px solid var(--color-primary-soft);
+  border-top-right-radius: 0.25rem;
+}
+
+.arcade-corner--bl {
+  bottom: 0.9rem;
+  left: 0.9rem;
+  border-bottom: 1.5px solid var(--color-secondary);
+  border-left: 1.5px solid var(--color-secondary);
+  border-bottom-left-radius: 0.25rem;
+}
+
+.arcade-corner--br {
+  bottom: 0.9rem;
+  right: 0.9rem;
+  border-bottom: 1.5px solid var(--color-highlight);
+  border-right: 1.5px solid var(--color-highlight);
+  border-bottom-right-radius: 0.25rem;
+}
+
+.arcade-stage-grid {
+  position: relative;
+  display: grid;
+  flex: 1;
+  align-items: center;
+  gap: 2rem;
+}
+
+@media (min-width: 1024px) {
+  .arcade-stage {
+    min-height: clamp(32rem, 68svh, 40rem);
+  }
+
+  .arcade-stage-grid {
+    grid-template-columns: minmax(0, 29.5rem) minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+}
+
+.arcade-copy-zone {
+  position: relative;
+  z-index: 20;
+  max-width: 29.5rem;
+}
+
+.arcade-hero-type {
+  position: relative;
+  width: fit-content;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, min(4.8vw, 7.6vh), 4.5rem);
+  font-weight: 700;
+  line-height: 0.88;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.arcade-spark {
+  position: absolute;
+  top: -0.25rem;
+  right: -1.8rem;
+  width: 1.5rem;
+  color: var(--color-secondary);
+  opacity: 0.9;
+  animation: spin-slow 26s linear infinite;
+}
+
+/* Open desktop interactive trail field */
+
+.arcade-open-field {
+  position: relative;
+  z-index: 5;
+  height: 100%;
+  min-height: 24rem;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.arcade-reticle {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.arcade-reticle--quiet {
+  opacity: 0.16;
+  transform: scale(0.97);
+}
+
+.arcade-reticle-ring {
+  position: absolute;
+  width: 13rem;
+  height: 13rem;
+  border: 1px dashed rgba(244, 241, 250, 0.14);
+  border-radius: 999px;
+  animation: spin-slow 38s linear infinite;
+}
+
+.arcade-reticle-core {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid rgba(244, 241, 250, 0.1);
+  border-radius: 1rem;
+  background: rgba(17, 17, 27, 0.55);
+  padding: 1rem 1.35rem;
+}
+
+.arcade-reticle-core span {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-paper);
+}
+
+.arcade-reticle-core small {
+  font-size: 0.7rem;
+  color: var(--color-muted);
+}
+
+/* Mobile / Touch Tap Zone */
+
+.arcade-touch-stage {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  min-height: 15.5rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(244, 241, 250, 0.18);
+  border-radius: 1.2rem;
+  background: rgba(10, 10, 17, 0.48);
+  padding: 1.25rem;
+  text-align: center;
+  touch-action: pan-y;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.arcade-touch-stage:hover,
+.arcade-touch-stage:focus-visible {
+  border-color: rgba(196, 241, 107, 0.45);
+  background: rgba(17, 17, 27, 0.65);
+}
+
+.arcade-touch-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.arcade-touch-hint span {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-paper);
+}
+
+.arcade-touch-hint small {
+  font-size: 0.72rem;
+  color: var(--color-muted);
+}
+
+/* Static reduced-motion spotlight */
+
+.arcade-static-spotlight {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+}
+
+/* Cursor Trail Layer & Cards */
+
+.trail-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.trail-card-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.trail-card {
+  --card-accent: var(--color-primary);
+  width: 10.5rem;
+  height: 14rem;
+  margin-left: -5.25rem;
+  margin-top: -7rem;
+  border: 1px solid color-mix(in srgb, var(--card-accent) 42%, rgba(244, 241, 250, 0.16));
+  border-radius: 1rem;
+  background: rgba(17, 17, 27, 0.94);
+  padding: 0.32rem;
+  box-shadow:
+    0 1.4rem 3rem -1rem rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+  will-change: transform, opacity;
+  user-select: none;
+}
+
+@media (max-width: 899px) {
+  .trail-card {
+    width: 9rem;
+    height: 12rem;
+    margin-left: -4.5rem;
+    margin-top: -6rem;
+  }
+}
+
+.trail-card--mobile {
+  width: 8.5rem;
+  height: 11.35rem;
+  margin-left: -4.25rem;
+  margin-top: -5.675rem;
+}
+
+.trail-card--static {
+  margin-left: 0;
+  margin-top: 0;
+  width: 11.5rem;
+  height: 15.33rem;
+}
+
+.trail-card--static.trail-card--mobile {
+  width: 8.5rem;
+  height: 11.35rem;
+}
+
+.trail-card.tone-violet {
+  --card-accent: var(--color-primary);
+}
+
+.trail-card.tone-coral {
+  --card-accent: var(--color-secondary);
+}
+
+.trail-card.tone-lime {
+  --card-accent: var(--color-highlight);
+}
+
+.trail-card-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0.72rem;
+  background: var(--color-ink-deep);
+}
+
+.trail-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.trail-card-scrim {
+  position: absolute;
+  inset: auto 0 0;
+  height: 45%;
+  background: linear-gradient(
+    to top,
+    rgba(10, 10, 17, 0.9),
+    rgba(10, 10, 17, 0.25) 60%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.trail-card-caption {
+  position: absolute;
+  inset: auto 0.55rem 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-paper);
+}
+
+.trail-card-index {
+  color: var(--card-accent);
+}
+
+.trail-card-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Protected Bottom HUD Dock */
+
+.arcade-hud {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  margin-top: 1.75rem;
+  border-top: 1px solid rgba(244, 241, 250, 0.1);
+  padding-top: 1.15rem;
+}
+
+.arcade-hud-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.arcade-hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid rgba(244, 241, 250, 0.12);
+  border-radius: 999px;
+  background: rgba(17, 17, 27, 0.65);
+  padding: 0.34rem 0.75rem;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.arcade-hud-active {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+
+.arcade-hud-active strong {
+  color: var(--color-highlight);
+}
+
+.arcade-hud-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.arcade-reel {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.arcade-reel-item {
+  position: relative;
+  width: 1.85rem;
+  height: 2.45rem;
+  overflow: hidden;
+  border: 1px solid rgba(244, 241, 250, 0.16);
+  border-radius: 0.42rem;
+  background: var(--color-ink-deep);
+  opacity: 0.55;
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.arcade-reel-item:hover,
+.arcade-reel-item:focus-visible {
+  opacity: 0.95;
+  border-color: var(--color-primary-soft);
+  transform: translateY(-2px);
+}
+
+.arcade-reel-item.is-active {
+  opacity: 1;
+  border-color: var(--color-highlight);
+  box-shadow: 0 0 0 1px rgba(196, 241, 107, 0.35);
+}
+
+.arcade-reel-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.arcade-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  height: 2.25rem;
+  border: 1px solid rgba(244, 241, 250, 0.14);
+  border-radius: 999px;
+  background: rgba(244, 241, 250, 0.04);
+  padding: 0 0.85rem;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-paper);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.arcade-toggle-btn:hover {
+  border-color: rgba(146, 112, 255, 0.55);
+  background: rgba(146, 112, 255, 0.12);
+}
+
+/* Lower-powered device optimization */
+
+.arcade-hero[data-low-power="true"] .hero-atmosphere::before,
+.arcade-hero[data-low-power="true"] .arcade-spark,
+.arcade-hero[data-low-power="true"] .arcade-reticle-ring {
+  animation: none;
+}
+
+.arcade-hero[data-low-power="true"] .arcade-stage {
+  backdrop-filter: none;
+}
+
+.arcade-hero[data-low-power="true"] .trail-card {
+  box-shadow: 0 0.75rem 1.5rem -0.5rem rgba(0, 0, 0, 0.75);
+}
+
+@media (max-width: 639px) {
+  .arcade-stage {
+    min-height: auto;
+    padding: 1.15rem;
+  }
+
+  .arcade-spark {
+    right: -1.1rem;
+    top: -1.2rem;
+    width: 1.2rem;
+  }
+
+  .arcade-hud {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .arcade-reel-item {
+    width: 1.65rem;
+    height: 2.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-spark,
+  .arcade-reticle-ring,
+  .arcade-hero .hero-atmosphere::before {
+    animation: none !important;
+  }
+
+  .arcade-reel-item:hover,
+  .arcade-reel-item:focus-visible {
+    transform: none;
+  }
+}

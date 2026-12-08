@@ -1,0 +1,748 @@
+"use client";
+
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Cpu, Hand, MousePointer2, Pause, Play, Sparkles } from "lucide-react";
+import Image from "next/image";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+
+import { Magnetic } from "@/components/animations/Magnetic";
+import {
+  GamingTrailCard,
+  type TrailItem,
+} from "@/components/arcade/GamingTrailCard";
+import { ScrollIndicator } from "@/components/landing/ScrollIndicator";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { GAMING_TRAIL_IMAGES } from "@/config/gaming-trail";
+import { useTrailEnvironment } from "@/hooks/useTrailEnvironment";
+import { CHAOS_EASE } from "@/lib/motion";
+import {
+  distanceBetween,
+  resolveTrailPosition,
+  type Point,
+  type SafeBox,
+} from "@/lib/trail-geometry";
+
+const TRAIL_ROTATIONS = [-5, 3.5, -3, 5, -4.5, 2.5, -2] as const;
+
+const headlineContainer = {
+  hidden: {},
+  show: {
+    transition: { staggerChildren: 0.075, delayChildren: 0.08 },
+  },
+};
+
+const wordVariant = {
+  hidden: { y: "118%", rotate: 3 },
+  show: {
+    y: "0%",
+    rotate: 0,
+    transition: { duration: 0.9, ease: CHAOS_EASE },
+  },
+};
+
+function HeroWord({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <span className="hero-word-mask">
+      <motion.span
+        variants={wordVariant}
+        className={`hero-word ${className ?? ""}`}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+function clampDrift(delta: number) {
+  return Math.max(-10, Math.min(10, delta));
+}
+
+export function ArcadeHeroSection() {
+  const motionReduce = useReducedMotion();
+  const env = useTrailEnvironment();
+  const reducedMotion = Boolean(motionReduce) || env.reducedMotion;
+
+  const [paused, setPaused] = useState(false);
+  const [items, setItems] = useState<TrailItem[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isHoveringArena, setIsHoveringArena] = useState(false);
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const touchStageRef = useRef<HTMLDivElement>(null);
+  const safeBoxesRef = useRef<SafeBox[]>([]);
+  const lastAnchorRef = useRef<Point | null>(null);
+  const lastPointerRef = useRef<Point | null>(null);
+  const lastSpawnAtRef = useRef(0);
+  const nextSeqRef = useRef(0);
+  const nextIdRef = useRef(1);
+  const timersRef = useRef<Map<number, number>>(new Map());
+
+  const maxActive = env.isLowPower ? 3 : 5;
+  const minDistance = env.isLowPower ? 122 : 88;
+  const minIntervalMs = env.isLowPower ? 155 : 100;
+  const lingerMs = env.isLowPower ? 540 : 720;
+
+  const handleTogglePause = useCallback(() => {
+    const nextPaused = !paused;
+    if (nextPaused) {
+      for (const timerId of timersRef.current.values()) {
+        window.clearTimeout(timerId);
+      }
+      timersRef.current.clear();
+      setItems([]);
+    }
+    setPaused(nextPaused);
+  }, [paused]);
+
+  const measureSafeZones = useCallback(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    const stageRect = stage.getBoundingClientRect();
+    const safeNodes = stage.querySelectorAll<HTMLElement>("[data-trail-safe]");
+    const boxes: SafeBox[] = [];
+
+    safeNodes.forEach((node) => {
+      if (node.offsetParent === null) return;
+      const rect = node.getBoundingClientRect();
+      boxes.push({
+        left: rect.left - stageRect.left,
+        top: rect.top - stageRect.top,
+        right: rect.right - stageRect.left,
+        bottom: rect.bottom - stageRect.top,
+      });
+    });
+
+    safeBoxesRef.current = boxes;
+  }, []);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    measureSafeZones();
+
+    const observer = new ResizeObserver(() => {
+      measureSafeZones();
+    });
+    observer.observe(stage);
+
+    const safeNodes = stage.querySelectorAll<HTMLElement>("[data-trail-safe]");
+    safeNodes.forEach((node) => observer.observe(node));
+
+    window.addEventListener("resize", measureSafeZones, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measureSafeZones);
+    };
+  }, [measureSafeZones, env.ready]);
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      for (const timerId of timers.values()) {
+        window.clearTimeout(timerId);
+      }
+      timers.clear();
+    };
+  }, []);
+
+  const spawnCard = useCallback(
+    (params: {
+      x: number;
+      y: number;
+      driftX: number;
+      driftY: number;
+      imageIndex: number;
+      singleMode?: boolean;
+      durationMs: number;
+      limit: number;
+    }) => {
+      const {
+        x,
+        y,
+        driftX,
+        driftY,
+        imageIndex,
+        singleMode = false,
+        durationMs,
+        limit,
+      } = params;
+
+      const id = nextIdRef.current++;
+      const image = GAMING_TRAIL_IMAGES[imageIndex];
+      const rotate = TRAIL_ROTATIONS[id % TRAIL_ROTATIONS.length];
+
+      const newItem: TrailItem = {
+        id,
+        image,
+        x,
+        y,
+        rotate,
+        driftX,
+        driftY,
+        zIndex: 10 + (id % 20),
+      };
+
+      setActiveIndex(imageIndex);
+
+      if (singleMode) {
+        for (const timerId of timersRef.current.values()) {
+          window.clearTimeout(timerId);
+        }
+        timersRef.current.clear();
+        setItems([newItem]);
+      } else {
+        setItems((prev) => {
+          const kept = prev.length >= limit ? prev.slice(-(limit - 1)) : prev;
+          const evicted = prev.slice(0, Math.max(0, prev.length - (limit - 1)));
+          for (const old of evicted) {
+            const oldTimer = timersRef.current.get(old.id);
+            if (oldTimer !== undefined) {
+              window.clearTimeout(oldTimer);
+              timersRef.current.delete(old.id);
+            }
+          }
+          return [...kept, newItem];
+        });
+      }
+
+      const timeoutId = window.setTimeout(() => {
+        timersRef.current.delete(id);
+        setItems((prev) => prev.filter((entry) => entry.id !== id));
+      }, durationMs);
+
+      timersRef.current.set(id, timeoutId);
+    },
+    [],
+  );
+
+  const handleDesktopPointerMove = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (reducedMotion || paused) return;
+      if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+      if (env.isCoarsePointer) return;
+
+      const stage = stageRef.current;
+      if (!stage) return;
+
+      const targetEl = event.target as Element | null;
+      if (targetEl?.closest("[data-trail-safe], a, button, input")) {
+        lastPointerRef.current = null;
+        return;
+      }
+
+      const rect = stage.getBoundingClientRect();
+      const rawX = event.clientX - rect.left;
+      const rawY = event.clientY - rect.top;
+      const now = performance.now();
+
+      const prevPointer = lastPointerRef.current;
+      lastPointerRef.current = { x: rawX, y: rawY };
+
+      if (now - lastSpawnAtRef.current < minIntervalMs) return;
+
+      const anchor = lastAnchorRef.current;
+      if (anchor && distanceBetween(anchor, { x: rawX, y: rawY }) < minDistance) {
+        return;
+      }
+
+      const cardWidth = rect.width < 900 ? 144 : 168;
+      const cardHeight = rect.width < 900 ? 192 : 224;
+
+      const resolved = resolveTrailPosition({
+        rawX,
+        rawY,
+        containerWidth: rect.width,
+        containerHeight: rect.height,
+        cardWidth,
+        cardHeight,
+        edgePad: 20,
+        safeBoxes: safeBoxesRef.current,
+      });
+
+      if (!resolved) return;
+
+      const driftX = prevPointer ? clampDrift((rawX - prevPointer.x) * 0.25) : 0;
+      const driftY = prevPointer ? clampDrift((rawY - prevPointer.y) * 0.25) : 0;
+
+      const idx = nextSeqRef.current % GAMING_TRAIL_IMAGES.length;
+      nextSeqRef.current = (idx + 1) % GAMING_TRAIL_IMAGES.length;
+
+      lastAnchorRef.current = { x: rawX, y: rawY };
+      lastSpawnAtRef.current = now;
+
+      spawnCard({
+        x: resolved.x,
+        y: resolved.y,
+        driftX,
+        driftY,
+        imageIndex: idx,
+        durationMs: lingerMs,
+        limit: maxActive,
+      });
+    },
+    [
+      reducedMotion,
+      paused,
+      env.isCoarsePointer,
+      minIntervalMs,
+      minDistance,
+      lingerMs,
+      maxActive,
+      spawnCard,
+    ],
+  );
+
+  const handleDesktopPointerLeave = useCallback(() => {
+    setIsHoveringArena(false);
+    lastPointerRef.current = null;
+    lastAnchorRef.current = null;
+  }, []);
+
+  const triggerMobileTapPreview = useCallback(
+    (clientX?: number, clientY?: number, forcedIndex?: number) => {
+      const idx =
+        typeof forcedIndex === "number"
+          ? forcedIndex
+          : nextSeqRef.current % GAMING_TRAIL_IMAGES.length;
+      nextSeqRef.current = (idx + 1) % GAMING_TRAIL_IMAGES.length;
+
+      if (reducedMotion) {
+        setActiveIndex(idx);
+        return;
+      }
+
+      const stage = stageRef.current;
+      const touchStage = touchStageRef.current;
+      if (!stage) return;
+
+      const stageRect = stage.getBoundingClientRect();
+      const zoneRect = touchStage
+        ? touchStage.getBoundingClientRect()
+        : stageRect;
+
+      const cardW = 136;
+      const cardH = 181;
+      const pad = 12;
+
+      const minX = zoneRect.left - stageRect.left + cardW / 2 + pad;
+      const maxX = zoneRect.right - stageRect.left - cardW / 2 - pad;
+      const minY = zoneRect.top - stageRect.top + cardH / 2 + pad;
+      const maxY = zoneRect.bottom - stageRect.top - cardH / 2 - pad;
+
+      const fallbackX = (minX + maxX) / 2;
+      const fallbackY = (minY + maxY) / 2;
+
+      const targetX =
+        typeof clientX === "number"
+          ? Math.min(Math.max(clientX - stageRect.left, minX), Math.max(minX, maxX))
+          : fallbackX;
+      const targetY =
+        typeof clientY === "number"
+          ? Math.min(Math.max(clientY - stageRect.top, minY), Math.max(minY, maxY))
+          : fallbackY;
+
+      spawnCard({
+        x: targetX,
+        y: targetY,
+        driftX: 0,
+        driftY: -4,
+        imageIndex: idx,
+        singleMode: true,
+        durationMs: 1400,
+        limit: 1,
+      });
+    },
+    [reducedMotion, spawnCard],
+  );
+
+  const handleTouchStageTap = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (event.pointerType === "mouse" && !env.isCoarsePointer) return;
+      triggerMobileTapPreview(event.clientX, event.clientY);
+    },
+    [env.isCoarsePointer, triggerMobileTapPreview],
+  );
+
+  const handleDockSelect = useCallback(
+    (index: number) => {
+      nextSeqRef.current = (index + 1) % GAMING_TRAIL_IMAGES.length;
+      setActiveIndex(index);
+
+      if (reducedMotion) return;
+
+      const stage = stageRef.current;
+      if (!stage) return;
+
+      const stageRect = stage.getBoundingClientRect();
+      const isCompact = env.isCoarsePointer || stageRect.width < 1024;
+
+      if (isCompact) {
+        triggerMobileTapPreview(undefined, undefined, index);
+        return;
+      }
+
+      const cardWidth = stageRect.width < 900 ? 144 : 168;
+      const cardHeight = stageRect.width < 900 ? 192 : 224;
+      const targetX = stageRect.width * 0.72;
+      const targetY = stageRect.height * 0.44;
+
+      const resolved = resolveTrailPosition({
+        rawX: targetX,
+        rawY: targetY,
+        containerWidth: stageRect.width,
+        containerHeight: stageRect.height,
+        cardWidth,
+        cardHeight,
+        edgePad: 20,
+        safeBoxes: safeBoxesRef.current,
+      });
+
+      if (!resolved) return;
+
+      spawnCard({
+        x: resolved.x,
+        y: resolved.y,
+        driftX: 0,
+        driftY: -5,
+        imageIndex: index,
+        durationMs: Math.max(lingerMs, 950),
+        limit: maxActive,
+      });
+    },
+    [
+      reducedMotion,
+      env.isCoarsePointer,
+      triggerMobileTapPreview,
+      spawnCard,
+      lingerMs,
+      maxActive,
+    ],
+  );
+
+  const activeImage = GAMING_TRAIL_IMAGES[activeIndex];
+
+  const modeLabel = useMemo(() => {
+    if (reducedMotion) return "Reduced motion · Static gallery";
+    if (env.ready && env.isCoarsePointer) return "Tap arena · Single preview";
+    if (paused) return "Trail paused";
+    if (env.ready && env.isLowPower) return "Eco trail · 3 max";
+    return "Cursor trail active · 5 max";
+  }, [reducedMotion, env.ready, env.isCoarsePointer, paused, env.isLowPower]);
+
+  const visibleItems = paused || reducedMotion ? [] : items;
+  const showIdlePrompt = !reducedMotion && !paused && visibleItems.length === 0;
+
+  return (
+    <section
+      id="top"
+      className="hero arcade-hero relative isolate"
+      data-low-power={env.isLowPower ? "true" : "false"}
+    >
+      <div className="hero-atmosphere" aria-hidden="true" />
+      <div className="hero-gridlines" aria-hidden="true" />
+
+      <div className="container-page relative z-10 flex min-h-svh flex-col justify-center pb-20 pt-24 sm:pb-24 sm:pt-28">
+        <div
+          ref={stageRef}
+          className="arcade-stage"
+          onPointerEnter={() => setIsHoveringArena(true)}
+          onPointerMove={handleDesktopPointerMove}
+          onPointerLeave={handleDesktopPointerLeave}
+        >
+          <span className="arcade-corner arcade-corner--tl" aria-hidden="true" />
+          <span className="arcade-corner arcade-corner--tr" aria-hidden="true" />
+          <span className="arcade-corner arcade-corner--bl" aria-hidden="true" />
+          <span className="arcade-corner arcade-corner--br" aria-hidden="true" />
+
+          {/* Trail layer stays strictly inside the stage and beneath protected copy/controls */}
+          {!reducedMotion && (
+            <div className="trail-layer" aria-hidden="true">
+              <AnimatePresence>
+                {visibleItems.map((item) => (
+                  <GamingTrailCard
+                    key={item.id}
+                    item={item}
+                    isLowPower={env.isLowPower}
+                    isMobile={env.isCoarsePointer}
+                  />
+                ))}
+              </AnimatePresence>
+            </div>
+          )}
+
+          <div className="arcade-stage-grid">
+            {/* Protected Editorial & CTA Safe Zone */}
+            <div className="arcade-copy-zone" data-trail-safe="true">
+              <div className="hero-badge">
+                <span className="live-dot" aria-hidden="true" />
+                <span>Four games. One group chat.</span>
+              </div>
+
+              <motion.h1
+                className="arcade-hero-type mt-5 sm:mt-6"
+                aria-label="Your squad. Your arena. Your chaos."
+                variants={headlineContainer}
+                initial={reducedMotion ? false : "hidden"}
+                animate="show"
+              >
+                <span className="hero-line">
+                  <HeroWord>YOUR</HeroWord>
+                  <HeroWord className="hero-word--violet">SQUAD.</HeroWord>
+                </span>
+                <span className="hero-line">
+                  <HeroWord>YOUR</HeroWord>
+                  <HeroWord className="hero-word--coral">ARENA.</HeroWord>
+                </span>
+                <span className="hero-line">
+                  <HeroWord>YOUR</HeroWord>
+                  <HeroWord className="hero-word--chaos">CHAOS.</HeroWord>
+                </span>
+                <span className="arcade-spark" aria-hidden="true">
+                  <Sparkles className="size-full" strokeWidth={1.4} />
+                </span>
+              </motion.h1>
+
+              <p className="mt-5 max-w-md text-[0.95rem] leading-relaxed text-muted sm:text-[1.03rem]">
+                The ultimate multiplayer playground for your group chat. Sweep
+                across the gaming arena to trace tonight&apos;s lineup, then drop
+                a six-character room code and play.
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Magnetic>
+                  <ButtonLink href="/create-room" size="large">
+                    Create a Room
+                  </ButtonLink>
+                </Magnetic>
+                <Magnetic strength={6}>
+                  <ButtonLink
+                    href="/join"
+                    variant="ghost"
+                    size="large"
+                    icon={false}
+                  >
+                    Join a Room
+                    <span aria-hidden="true" className="ml-1 text-highlight">
+                      →
+                    </span>
+                  </ButtonLink>
+                </Magnetic>
+              </div>
+
+              <p className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted/90">
+                <span>No sign-up</span>
+                <span
+                  aria-hidden="true"
+                  className="size-1 rounded-full bg-muted/50"
+                />
+                <span>6-character rooms</span>
+                <span
+                  aria-hidden="true"
+                  className="size-1 rounded-full bg-muted/50"
+                />
+                <span>Built for phones</span>
+              </p>
+            </div>
+
+            {/* Desktop Open Trail Zone */}
+            <div className="arcade-open-field hidden lg:flex">
+              {reducedMotion ? (
+                <div className="arcade-static-spotlight" data-trail-safe="true">
+                  <figure className={`trail-card trail-card--static tone-${activeImage.tone}`}>
+                    <div className="trail-card-frame">
+                      <Image
+                        src={activeImage.src}
+                        alt={activeImage.alt}
+                        width={activeImage.width}
+                        height={activeImage.height}
+                        sizes="184px"
+                        className="trail-card-img"
+                      />
+                      <div className="trail-card-scrim" />
+                      <figcaption className="trail-card-caption">
+                        <span className="trail-card-index">
+                          {activeImage.index}
+                        </span>
+                        <span className="trail-card-title">
+                          {activeImage.title}
+                        </span>
+                      </figcaption>
+                    </div>
+                  </figure>
+                  <p className="mt-3 text-center text-xs text-muted">
+                    Select any gaming card below to preview
+                  </p>
+                </div>
+              ) : (
+                <div
+                  className={`arcade-reticle ${
+                    !showIdlePrompt || isHoveringArena
+                      ? "arcade-reticle--quiet"
+                      : ""
+                  }`}
+                  aria-hidden="true"
+                >
+                  <div className="arcade-reticle-ring" />
+                  <div className="arcade-reticle-core">
+                    <MousePointer2 className="size-4 text-highlight" />
+                    <span>Move cursor across the arena</span>
+                    <small>Gaming photo trail follows your path</small>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Mobile / Touch Dedicated Tap Preview Zone */}
+            <div
+              ref={touchStageRef}
+              role="button"
+              tabIndex={0}
+              aria-label="Tap to preview gaming photography cards"
+              className="arcade-touch-stage lg:hidden"
+              onPointerDown={handleTouchStageTap}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  triggerMobileTapPreview();
+                }
+              }}
+            >
+              {reducedMotion ? (
+                <div className="arcade-static-spotlight">
+                  <figure
+                    className={`trail-card trail-card--mobile trail-card--static tone-${activeImage.tone}`}
+                  >
+                    <div className="trail-card-frame">
+                      <Image
+                        src={activeImage.src}
+                        alt={activeImage.alt}
+                        width={activeImage.width}
+                        height={activeImage.height}
+                        sizes="136px"
+                        className="trail-card-img"
+                      />
+                      <div className="trail-card-scrim" />
+                      <figcaption className="trail-card-caption">
+                        <span className="trail-card-index">
+                          {activeImage.index}
+                        </span>
+                        <span className="trail-card-title">
+                          {activeImage.title}
+                        </span>
+                      </figcaption>
+                    </div>
+                  </figure>
+                </div>
+              ) : (
+                <div
+                  className={`arcade-touch-hint ${
+                    visibleItems.length > 0 ? "opacity-25" : "opacity-100"
+                  }`}
+                >
+                  <Hand className="size-4 text-highlight" aria-hidden="true" />
+                  <span>Tap anywhere here to preview gaming cards</span>
+                  <small>
+                    {activeImage.index} / 0{GAMING_TRAIL_IMAGES.length} ·{" "}
+                    {activeImage.title}
+                  </small>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Protected Bottom HUD Dock */}
+          <div className="arcade-hud" data-trail-safe="true">
+            <div className="arcade-hud-status">
+              <span className="arcade-hud-pill">
+                {env.isLowPower ? (
+                  <Cpu className="size-3 text-highlight" aria-hidden="true" />
+                ) : (
+                  <span className="live-dot" aria-hidden="true" />
+                )}
+                <span>{modeLabel}</span>
+              </span>
+              <span className="arcade-hud-active">
+                <strong>{activeImage.index}</strong> /{" "}
+                {String(GAMING_TRAIL_IMAGES.length).padStart(2, "0")} ·{" "}
+                {activeImage.title}
+              </span>
+            </div>
+
+            <div className="arcade-hud-controls">
+              <div
+                className="arcade-reel"
+                role="group"
+                aria-label="Gaming image sequence"
+              >
+                {GAMING_TRAIL_IMAGES.map((img, index) => {
+                  const isActive = index === activeIndex;
+                  return (
+                    <button
+                      key={img.id}
+                      type="button"
+                      onClick={() => handleDockSelect(index)}
+                      aria-label={`Preview ${img.title} (${img.tag})`}
+                      aria-pressed={isActive}
+                      className={`arcade-reel-item ${
+                        isActive ? "is-active" : ""
+                      }`}
+                    >
+                      <Image
+                        src={img.src}
+                        alt={img.alt}
+                        width={img.width}
+                        height={img.height}
+                        sizes="(max-width: 640px) 136px, 168px"
+                        loading={env.isLowPower ? "lazy" : "eager"}
+                        className="arcade-reel-thumb"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              {!reducedMotion && !env.isCoarsePointer && (
+                <button
+                  type="button"
+                  onClick={handleTogglePause}
+                  className="arcade-toggle-btn"
+                  aria-pressed={paused}
+                  aria-label={paused ? "Resume photo trail" : "Pause photo trail"}
+                >
+                  {paused ? (
+                    <>
+                      <Play className="size-3.5" aria-hidden="true" />
+                      <span>Resume</span>
+                    </>
+                  ) : (
+                    <>
+                      <Pause className="size-3.5" aria-hidden="true" />
+                      <span>Pause</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ScrollIndicator />
+    </section>
+  );
+}
