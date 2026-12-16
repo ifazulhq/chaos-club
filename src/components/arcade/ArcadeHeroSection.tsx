@@ -397,7 +397,9 @@ export function ArcadeHeroSection() {
       if (!stage) return;
 
       const stageRect = stage.getBoundingClientRect();
-      const zoneRect = touchStage
+      const touchStageVisible =
+        touchStage !== null && touchStage.offsetParent !== null;
+      const zoneRect = touchStageVisible
         ? touchStage.getBoundingClientRect()
         : stageRect;
 
@@ -438,10 +440,21 @@ export function ArcadeHeroSection() {
 
   const handleTouchStageTap = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
-      if (event.pointerType === "mouse" && !env.isCoarsePointer) return;
       triggerMobileTapPreview(event.clientX, event.clientY);
     },
-    [env.isCoarsePointer, triggerMobileTapPreview],
+    [triggerMobileTapPreview],
+  );
+
+  const handleStagePointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+      const targetEl = event.target as Element | null;
+      if (targetEl?.closest("a, button, input, [role='button'], [data-trail-safe]")) {
+        return;
+      }
+      triggerMobileTapPreview(event.clientX, event.clientY);
+    },
+    [triggerMobileTapPreview],
   );
 
   const handleDockSelect = useCallback(
@@ -537,6 +550,7 @@ export function ArcadeHeroSection() {
           className="arcade-stage"
           onPointerEnter={() => setIsHoveringArena(true)}
           onPointerMove={handleDesktopPointerMove}
+          onPointerDown={handleStagePointerDown}
           onPointerLeave={handleDesktopPointerLeave}
         >
           <span className="arcade-corner arcade-corner--tl" aria-hidden="true" />
@@ -679,9 +693,21 @@ export function ArcadeHeroSection() {
                 >
                   <div className="arcade-reticle-ring" />
                   <div className="arcade-reticle-core">
-                    <MousePointer2 className="size-4 text-highlight" />
-                    <span>Move cursor across the arena</span>
-                    <small>Random gaming doodles follow your path</small>
+                    {env.isCoarsePointer ? (
+                      <Hand className="size-4 text-highlight" />
+                    ) : (
+                      <MousePointer2 className="size-4 text-highlight" />
+                    )}
+                    <span>
+                      {env.isCoarsePointer
+                        ? "Tap the arena to preview"
+                        : "Move cursor across the arena"}
+                    </span>
+                    <small>
+                      {env.isCoarsePointer
+                        ? "One gaming doodle per tap"
+                        : "Random gaming doodles follow your path"}
+                    </small>
                   </div>
                 </div>
               )}
