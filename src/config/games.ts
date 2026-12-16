@@ -19,6 +19,8 @@ export type Game = {
   description: string;
   tone: GameTone;
   art: GameArt;
+  /** Per-game saturated accent token (drives card / room / results). */
+  accent: string;
   players: string;
   minPlayers: number;
   maxPlayers: number;
@@ -39,6 +41,7 @@ export const GAMES: readonly Game[] = [
       "Two cursed options. One group vote. Pick a side, predict the room and find out which of your friends is a certified menace.",
     tone: "violet",
     art: "wyr",
+    accent: "var(--color-game-wyr)",
     players: "3–8 players",
     minPlayers: 3,
     maxPlayers: 8,
@@ -61,6 +64,7 @@ export const GAMES: readonly Game[] = [
       "Someone in the group is most likely to become famous, forget their own birthday or survive a zombie apocalypse. Vote for them.",
     tone: "coral",
     art: "mlt",
+    accent: "var(--color-game-mlt)",
     players: "4–8 players",
     minPlayers: 4,
     maxPlayers: 8,
@@ -83,6 +87,7 @@ export const GAMES: readonly Game[] = [
       "Everyone answers the same question. Answers are shuffled and anonymised. Guess the author before the room exposes them.",
     tone: "coral",
     art: "gtf",
+    accent: "var(--color-game-gtf)",
     players: "3–8 players",
     minPlayers: 3,
     maxPlayers: 8,
@@ -105,6 +110,7 @@ export const GAMES: readonly Game[] = [
       "Timed questions, server-checked answers and a speed bonus that rewards the fastest brain in the group chat.",
     tone: "lime",
     art: "trivia",
+    accent: "var(--color-game-trivia)",
     players: "2–8 players",
     minPlayers: 2,
     maxPlayers: 8,
