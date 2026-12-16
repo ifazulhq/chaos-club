@@ -127,12 +127,14 @@ npm run dev   # http://localhost:3000
 
 ## Scripts
 
-| Script             | Purpose                        |
-| ------------------ | ------------------------------ |
-| `npm run dev`      | Start the dev server           |
-| `npm run build`    | Production build               |
-| `npm run start`    | Serve the production build     |
-| `npm run lint`     | ESLint                         |
+| Script             | Purpose                                         |
+| ------------------ | ----------------------------------------------- |
+| `npm run dev`      | Start the dev server                            |
+| `npm run build`    | Production build                                |
+| `npm run start`    | Serve the production build                      |
+| `npm run lint`     | ESLint                                          |
+| `npm run typecheck`| TypeScript type-check                           |
+| `npm run test:e2e` | Playwright landing checks (set `PLAYWRIGHT_BASE_URL` to test a preview) |
 
 ## Deployment
 
