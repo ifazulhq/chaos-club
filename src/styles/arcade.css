@@ -13,6 +13,7 @@
   justify-content: space-between;
   min-height: 35rem;
   overflow: hidden;
+  touch-action: pan-y;
   border: 1px solid rgba(244, 241, 250, 0.11);
   border-radius: 1.75rem;
   background:
@@ -277,6 +278,35 @@
   height: 0;
   pointer-events: none;
   will-change: transform;
+}
+
+.trail-burst {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.trail-burst-dot {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  will-change: transform, opacity;
+}
+
+.trail-burst-dot.tone-coral {
+  background: var(--color-secondary);
+}
+
+.trail-burst-dot.tone-lime {
+  background: var(--color-highlight);
 }
 
 .trail-card {

@@ -17,6 +17,7 @@ import {
   GamingTrailCard,
   type TrailItem,
 } from "@/components/arcade/GamingTrailCard";
+import { TrailBurst, type BurstItem } from "@/components/arcade/TrailBurst";
 import { ScrollIndicator } from "@/components/landing/ScrollIndicator";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { GAMING_TRAIL_IMAGES } from "@/config/gaming-trail";
@@ -93,6 +94,7 @@ export function ArcadeHeroSection() {
 
   const [paused, setPaused] = useState(false);
   const [items, setItems] = useState<TrailItem[]>([]);
+  const [bursts, setBursts] = useState<BurstItem[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHoveringArena, setIsHoveringArena] = useState(false);
 
@@ -101,6 +103,7 @@ export function ArcadeHeroSection() {
   const safeBoxesRef = useRef<SafeBox[]>([]);
   const lastAnchorRef = useRef<Point | null>(null);
   const lastPointerRef = useRef<Point | null>(null);
+  const lastMoveAtRef = useRef(0);
   const lastSpawnAtRef = useRef(0);
   const shuffledBagRef = useRef<number[]>([]);
   const lastPickedRef = useRef(-1);
@@ -108,6 +111,13 @@ export function ArcadeHeroSection() {
   const itemsRef = useRef<TrailItem[]>([]);
   const timersRef = useRef<Map<number, number>>(new Map());
   const exitTimersRef = useRef<Map<number, number>>(new Map());
+  const burstTimersRef = useRef<Map<number, number>>(new Map());
+  const dragRef = useRef<{
+    pointerId: number;
+    lastX: number;
+    lastY: number;
+    lastSpawnAt: number;
+  } | null>(null);
 
   const maxActive = env.isLowPower ? 3 : 5;
   const minDistance = env.isLowPower ? 122 : 88;
@@ -158,6 +168,12 @@ export function ArcadeHeroSection() {
       window.clearTimeout(timerId);
     }
     exitTimersRef.current.clear();
+    for (const timerId of burstTimersRef.current.values()) {
+      window.clearTimeout(timerId);
+    }
+    burstTimersRef.current.clear();
+    dragRef.current = null;
+    setBursts([]);
     commitItems([]);
   }, [commitItems]);
 
@@ -227,6 +243,7 @@ export function ArcadeHeroSection() {
   useEffect(() => {
     const timers = timersRef.current;
     const exitTimers = exitTimersRef.current;
+    const burstTimers = burstTimersRef.current;
     return () => {
       for (const timerId of timers.values()) {
         window.clearTimeout(timerId);
@@ -236,6 +253,10 @@ export function ArcadeHeroSection() {
         window.clearTimeout(timerId);
       }
       exitTimers.clear();
+      for (const timerId of burstTimers.values()) {
+        window.clearTimeout(timerId);
+      }
+      burstTimers.clear();
     };
   }, []);
 
@@ -249,6 +270,7 @@ export function ArcadeHeroSection() {
       singleMode?: boolean;
       durationMs: number;
       limit: number;
+      rotate?: number;
     }) => {
       const {
         x,
@@ -259,11 +281,13 @@ export function ArcadeHeroSection() {
         singleMode = false,
         durationMs,
         limit,
+        rotate: rotateOverride,
       } = params;
 
       const id = nextIdRef.current++;
       const image = GAMING_TRAIL_IMAGES[imageIndex];
-      const rotate = TRAIL_ROTATIONS[id % TRAIL_ROTATIONS.length];
+      const rotate =
+        rotateOverride ?? TRAIL_ROTATIONS[id % TRAIL_ROTATIONS.length];
 
       const newItem: TrailItem = {
         id,
@@ -299,6 +323,26 @@ export function ArcadeHeroSection() {
     [commitItems, startExit],
   );
 
+  const spawnBurst = useCallback(
+    (x: number, y: number, tone: string) => {
+      const id = nextIdRef.current++;
+      const burst: BurstItem = {
+        id,
+        x,
+        y,
+        tone,
+        particleCount: env.isLowPower ? 5 : 8,
+      };
+      setBursts((current) => [...current, burst]);
+      const timerId = window.setTimeout(() => {
+        burstTimersRef.current.delete(id);
+        setBursts((current) => current.filter((entry) => entry.id !== id));
+      }, 700);
+      burstTimersRef.current.set(id, timerId);
+    },
+    [env.isLowPower],
+  );
+
   const handleDesktopPointerMove = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
       if (reducedMotion || paused) return;
@@ -320,7 +364,9 @@ export function ArcadeHeroSection() {
       const now = performance.now();
 
       const prevPointer = lastPointerRef.current;
+      const prevMoveAt = lastMoveAtRef.current;
       lastPointerRef.current = { x: rawX, y: rawY };
+      lastMoveAtRef.current = now;
 
       if (now - lastSpawnAtRef.current < minIntervalMs) return;
 
@@ -347,6 +393,11 @@ export function ArcadeHeroSection() {
 
       const driftX = prevPointer ? clampDrift((rawX - prevPointer.x) * 0.25) : 0;
       const driftY = prevPointer ? clampDrift((rawY - prevPointer.y) * 0.25) : 0;
+      const dt = Math.max(now - prevMoveAt, 8);
+      const velocityX = prevPointer ? ((rawX - prevPointer.x) / dt) * 16 : 0;
+      const rotate =
+        Math.max(-13, Math.min(13, velocityX * 0.55)) +
+        TRAIL_ROTATIONS[nextIdRef.current % TRAIL_ROTATIONS.length] * 0.35;
 
       const idx = drawRandomDoodleIndex();
 
@@ -361,6 +412,7 @@ export function ArcadeHeroSection() {
         imageIndex: idx,
         durationMs: lingerMs,
         limit: maxActive,
+        rotate,
       });
     },
     [
@@ -380,7 +432,67 @@ export function ArcadeHeroSection() {
     setIsHoveringArena(false);
     lastPointerRef.current = null;
     lastAnchorRef.current = null;
+    lastMoveAtRef.current = 0;
   }, []);
+
+  const resolvePreviewPoint = useCallback(
+    (clientX?: number, clientY?: number): Point | null => {
+      const stage = stageRef.current;
+      if (!stage) return null;
+
+      const stageRect = stage.getBoundingClientRect();
+      const touchStage = touchStageRef.current;
+      const touchStageVisible =
+        touchStage !== null && touchStage.offsetParent !== null;
+
+      const cardW = 136;
+      const cardH = 181;
+
+      if (touchStageVisible && touchStage) {
+        const zoneRect = touchStage.getBoundingClientRect();
+        const pad = 12;
+        const minX = zoneRect.left - stageRect.left + cardW / 2 + pad;
+        const maxX = zoneRect.right - stageRect.left - cardW / 2 - pad;
+        const minY = zoneRect.top - stageRect.top + cardH / 2 + pad;
+        const maxY = zoneRect.bottom - stageRect.top - cardH / 2 - pad;
+
+        return {
+          x:
+            typeof clientX === "number"
+              ? Math.min(
+                  Math.max(clientX - stageRect.left, minX),
+                  Math.max(minX, maxX),
+                )
+              : (minX + maxX) / 2,
+          y:
+            typeof clientY === "number"
+              ? Math.min(
+                  Math.max(clientY - stageRect.top, minY),
+                  Math.max(minY, maxY),
+                )
+              : (minY + maxY) / 2,
+        };
+      }
+
+      return resolveTrailPosition({
+        rawX:
+          typeof clientX === "number"
+            ? clientX - stageRect.left
+            : stageRect.width * 0.72,
+        rawY:
+          typeof clientY === "number"
+            ? clientY - stageRect.top
+            : stageRect.height * 0.45,
+        containerWidth: stageRect.width,
+        containerHeight: stageRect.height,
+        cardWidth: cardW,
+        cardHeight: cardH,
+        edgePad: 20,
+        safeBoxes: safeBoxesRef.current,
+      });
+    },
+    [],
+  );
 
   const triggerMobileTapPreview = useCallback(
     (clientX?: number, clientY?: number, forcedIndex?: number) => {
@@ -392,41 +504,12 @@ export function ArcadeHeroSection() {
         return;
       }
 
-      const stage = stageRef.current;
-      const touchStage = touchStageRef.current;
-      if (!stage) return;
-
-      const stageRect = stage.getBoundingClientRect();
-      const touchStageVisible =
-        touchStage !== null && touchStage.offsetParent !== null;
-      const zoneRect = touchStageVisible
-        ? touchStage.getBoundingClientRect()
-        : stageRect;
-
-      const cardW = 136;
-      const cardH = 181;
-      const pad = 12;
-
-      const minX = zoneRect.left - stageRect.left + cardW / 2 + pad;
-      const maxX = zoneRect.right - stageRect.left - cardW / 2 - pad;
-      const minY = zoneRect.top - stageRect.top + cardH / 2 + pad;
-      const maxY = zoneRect.bottom - stageRect.top - cardH / 2 - pad;
-
-      const fallbackX = (minX + maxX) / 2;
-      const fallbackY = (minY + maxY) / 2;
-
-      const targetX =
-        typeof clientX === "number"
-          ? Math.min(Math.max(clientX - stageRect.left, minX), Math.max(minX, maxX))
-          : fallbackX;
-      const targetY =
-        typeof clientY === "number"
-          ? Math.min(Math.max(clientY - stageRect.top, minY), Math.max(minY, maxY))
-          : fallbackY;
+      const point = resolvePreviewPoint(clientX, clientY);
+      if (!point) return;
 
       spawnCard({
-        x: targetX,
-        y: targetY,
+        x: point.x,
+        y: point.y,
         driftX: 0,
         driftY: -4,
         imageIndex: idx,
@@ -434,13 +517,78 @@ export function ArcadeHeroSection() {
         durationMs: 1400,
         limit: 1,
       });
+      spawnBurst(point.x, point.y, GAMING_TRAIL_IMAGES[idx].tone);
     },
-    [drawRandomDoodleIndex, reducedMotion, spawnCard],
+    [
+      drawRandomDoodleIndex,
+      reducedMotion,
+      resolvePreviewPoint,
+      spawnCard,
+      spawnBurst,
+    ],
+  );
+
+  const handleTouchDragMove = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      const drag = dragRef.current;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+      if (reducedMotion || paused) return;
+
+      const now = performance.now();
+      const dx = event.clientX - drag.lastX;
+      const dy = event.clientY - drag.lastY;
+      if (Math.hypot(dx, dy) < 56 || now - drag.lastSpawnAt < 130) return;
+
+      const point = resolvePreviewPoint(event.clientX, event.clientY);
+      if (!point) return;
+
+      drag.lastX = event.clientX;
+      drag.lastY = event.clientY;
+      drag.lastSpawnAt = now;
+
+      spawnCard({
+        x: point.x,
+        y: point.y,
+        driftX: clampDrift(dx * 0.25),
+        driftY: clampDrift(dy * 0.25),
+        imageIndex: drawRandomDoodleIndex(),
+        durationMs: 900,
+        limit: env.isLowPower ? 2 : 3,
+        rotate: Math.max(-12, Math.min(12, dx * 0.2)),
+      });
+    },
+    [
+      reducedMotion,
+      paused,
+      resolvePreviewPoint,
+      spawnCard,
+      drawRandomDoodleIndex,
+      env.isLowPower,
+    ],
+  );
+
+  const handleTouchDragEnd = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (dragRef.current?.pointerId === event.pointerId) {
+        dragRef.current = null;
+      }
+    },
+    [],
   );
 
   const handleTouchStageTap = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
       triggerMobileTapPreview(event.clientX, event.clientY);
+      if (event.pointerType === "touch" || event.pointerType === "pen") {
+        dragRef.current = {
+          pointerId: event.pointerId,
+          lastX: event.clientX,
+          lastY: event.clientY,
+          lastSpawnAt: performance.now(),
+        };
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }
     },
     [triggerMobileTapPreview],
   );
@@ -453,8 +601,26 @@ export function ArcadeHeroSection() {
         return;
       }
       triggerMobileTapPreview(event.clientX, event.clientY);
+      dragRef.current = {
+        pointerId: event.pointerId,
+        lastX: event.clientX,
+        lastY: event.clientY,
+        lastSpawnAt: performance.now(),
+      };
+      event.currentTarget.setPointerCapture(event.pointerId);
     },
     [triggerMobileTapPreview],
+  );
+
+  const handleStagePointerMove = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (event.pointerType === "touch" || event.pointerType === "pen") {
+        handleTouchDragMove(event);
+        return;
+      }
+      handleDesktopPointerMove(event);
+    },
+    [handleTouchDragMove, handleDesktopPointerMove],
   );
 
   const handleDockSelect = useCallback(
@@ -524,7 +690,9 @@ export function ArcadeHeroSection() {
 
   const modeLabel = useMemo(() => {
     if (reducedMotion) return "Reduced motion · Static gallery";
-    if (env.ready && env.isCoarsePointer) return "Tap arena · Single preview";
+    if (env.ready && env.isCoarsePointer) {
+      return env.isLowPower ? "Tap or drag · 2 max" : "Tap or drag · 3 max";
+    }
     if (paused) return "Trail paused";
     if (env.ready && env.isLowPower) return "Eco trail · 3 max";
     return "Cursor trail active · 5 max";
@@ -549,8 +717,10 @@ export function ArcadeHeroSection() {
           ref={stageRef}
           className="arcade-stage"
           onPointerEnter={() => setIsHoveringArena(true)}
-          onPointerMove={handleDesktopPointerMove}
+          onPointerMove={handleStagePointerMove}
           onPointerDown={handleStagePointerDown}
+          onPointerUp={handleTouchDragEnd}
+          onPointerCancel={handleTouchDragEnd}
           onPointerLeave={handleDesktopPointerLeave}
         >
           <span className="arcade-corner arcade-corner--tl" aria-hidden="true" />
@@ -568,6 +738,9 @@ export function ArcadeHeroSection() {
                   isLowPower={env.isLowPower}
                   isMobile={env.isCoarsePointer}
                 />
+              ))}
+              {bursts.map((burst) => (
+                <TrailBurst key={burst.id} burst={burst} />
               ))}
             </div>
           )}
@@ -705,7 +878,7 @@ export function ArcadeHeroSection() {
                     </span>
                     <small>
                       {env.isCoarsePointer
-                        ? "One gaming doodle per tap"
+                        ? "One doodle per tap · drag for a trail"
                         : "Random gaming doodles follow your path"}
                     </small>
                   </div>
@@ -721,6 +894,9 @@ export function ArcadeHeroSection() {
               aria-label="Tap to preview gaming doodle cards"
               className="arcade-touch-stage lg:hidden"
               onPointerDown={handleTouchStageTap}
+              onPointerMove={handleTouchDragMove}
+              onPointerUp={handleTouchDragEnd}
+              onPointerCancel={handleTouchDragEnd}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
@@ -761,7 +937,7 @@ export function ArcadeHeroSection() {
                   }`}
                 >
                   <Hand className="size-4 text-highlight" aria-hidden="true" />
-                  <span>Tap anywhere here to preview gaming doodles</span>
+                  <span>Tap or drag here to preview gaming doodles</span>
                   <small>
                     {activeImage.index} / {totalCountLabel} · {activeImage.title}
                   </small>

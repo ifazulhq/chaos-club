@@ -32,6 +32,18 @@ export function GamingTrailCard({
   const { image, x, y, rotate, driftX, driftY, zIndex, exiting } = item;
   const enterDuration = isLowPower ? 0.2 : 0.28;
   const exitDuration = isLowPower ? 0.28 : 0.38;
+  const enterTransition = isLowPower
+    ? { duration: enterDuration, ease: CHAOS_EASE }
+    : {
+        default: { type: "spring" as const, stiffness: 210, damping: 20, mass: 0.7 },
+        opacity: { duration: 0.2, ease: CHAOS_EASE },
+      };
+  const exitTransition = isLowPower
+    ? { duration: exitDuration, ease: CHAOS_EASE }
+    : {
+        default: { type: "spring" as const, stiffness: 300, damping: 28, mass: 0.6 },
+        opacity: { duration: exitDuration, ease: CHAOS_EASE },
+      };
 
   return (
     <div
@@ -59,7 +71,7 @@ export function GamingTrailCard({
                 x: driftX * 0.75,
                 y: driftY * 0.75 + 12,
                 rotate: rotate * 1.15,
-                transition: { duration: exitDuration, ease: CHAOS_EASE },
+                transition: exitTransition,
               }
             : {
                 opacity: 1,
@@ -67,7 +79,7 @@ export function GamingTrailCard({
                 x: driftX * 0.35,
                 y: driftY * 0.35,
                 rotate,
-                transition: { duration: enterDuration, ease: CHAOS_EASE },
+                transition: enterTransition,
               }
         }
       >
