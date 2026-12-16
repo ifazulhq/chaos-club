@@ -6,6 +6,13 @@ CHAOS CLUB is a server-authoritative multiplayer party game platform. Up to eigh
 
 **Play it live: [chaos-club-blue.vercel.app](https://chaos-club-blue.vercel.app)**
 
+## Landing pages
+
+| Route     | What it is                                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`       | Editorial home landing — headline, game showcase, how it works, competition preview and CTAs.                                                                                                     |
+| `/arcade` | Gaming arcade trail landing — sweep the cursor across the arena and a trail of hand-drawn gaming doodles follows your path; tap to preview on touch devices, with reduced-motion and low-power fallbacks. |
+
 ## The games
 
 | Game                     | Players | Rounds | What happens                                                          |
@@ -79,6 +86,7 @@ src/
 └─ config/               # Game catalogue
 supabase/migrations/     # Schema, engine functions, RLS, seeded prompts
 docs/screenshots/        # Live deployment captures used in this README
+docs/ASSETS.md           # Font, icon and artwork license inventory
 ```
 
 ## Run it locally
