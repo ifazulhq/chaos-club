@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
+
+import { SITE_URL } from "@/config/site";
 
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
+  variable: "--font-bricolage",
   display: "swap",
 });
 
@@ -16,7 +18,14 @@ const inter = Inter({
   display: "swap",
 });
 
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "CHAOS CLUB — Your Friends. Your Rules. Your Chaos.",
     template: "%s · CHAOS CLUB",
@@ -39,9 +48,10 @@ export const metadata: Metadata = {
     siteName: "CHAOS CLUB",
     type: "website",
     locale: "en_US",
+    url: SITE_URL,
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "CHAOS CLUB — Your Friends. Your Rules. Your Chaos.",
     description:
       "Four social games for your group chat. Create a room, send the code and let the chaos begin.",
@@ -60,7 +70,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${inter.variable}`}
+      className={`${bricolage.variable} ${inter.variable} ${jetbrains.variable}`}
       data-scroll-behavior="smooth"
     >
       <head>
