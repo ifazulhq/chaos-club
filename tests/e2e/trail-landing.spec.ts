@@ -23,6 +23,12 @@ function trackErrors(page: Page) {
   return errors;
 }
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem("chaos-booted", "1");
+  });
+});
+
 async function boxOf(page: Page, selector: string) {
   const box = await page.locator(selector).first().boundingBox();
   if (!box) throw new Error(`No bounding box for ${selector}`);
@@ -193,6 +199,9 @@ test.describe("arcade trail landing", () => {
       hasTouch: true,
       isMobile: true,
     });
+    await context.addInitScript(() => {
+      sessionStorage.setItem("chaos-booted", "1");
+    });
     const touchPage = await context.newPage();
     const errors = trackErrors(touchPage);
     await touchPage.goto("/arcade", { waitUntil: "networkidle" });
@@ -223,6 +232,9 @@ test.describe("arcade trail landing", () => {
       deviceScaleFactor: 2,
       hasTouch: true,
       isMobile: true,
+    });
+    await context.addInitScript(() => {
+      sessionStorage.setItem("chaos-booted", "1");
     });
     const page = await context.newPage();
     const errors = trackErrors(page);
