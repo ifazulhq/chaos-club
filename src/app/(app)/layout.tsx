@@ -10,6 +10,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <GuestProvider>
       <div className="app flex min-h-svh flex-col">
+        <div className="grain-overlay" aria-hidden="true" />
         <AppHeader />
         <main id="main" className="app-main flex-1">
           {children}

@@ -13,6 +13,7 @@ import "@/styles/landing.css";
 export default function HomePage() {
   return (
     <div className="landing">
+      <div className="grain-overlay" aria-hidden="true" />
       <ScrollProgress />
       <CursorGlow />
       <Navbar />
