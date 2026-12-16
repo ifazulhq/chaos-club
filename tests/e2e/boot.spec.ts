@@ -46,6 +46,22 @@ test("join gets a mini boot that exits without a tap", async ({ page }) => {
   await page.goto("/join", { waitUntil: "domcontentloaded" });
   const loader = page.locator(".boot-loader--mini");
   await expect(loader).toBeVisible();
+  await expect(page.locator("body > .boot-loader--mini")).toHaveCount(1);
+  const boxes = await page.evaluate(() => {
+    const loader = document.querySelector(".boot-loader--mini")?.getBoundingClientRect();
+    const word = document.querySelector(".boot-wordmark")?.getBoundingClientRect();
+    return {
+      loaderHeight: loader?.height ?? 0,
+      viewport: window.innerHeight,
+      wordTop: word?.top ?? -1,
+      wordBottom: word?.bottom ?? -1,
+    };
+  });
+  expect(boxes.loaderHeight, "loader stays viewport-sized").toBeLessThanOrEqual(
+    boxes.viewport + 1,
+  );
+  expect(boxes.wordTop, "mini wordmark sits inside the viewport").toBeGreaterThan(0);
+  expect(boxes.wordBottom).toBeLessThan(boxes.viewport);
   await expect(page.getByRole("button", { name: "PRESS START" })).toHaveCount(0);
   await expect(loader).toHaveCount(0, { timeout: 4000 });
   await expect(page.locator(".app-code-input")).toBeVisible();

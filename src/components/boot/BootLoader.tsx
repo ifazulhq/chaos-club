@@ -1,7 +1,8 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 
 import {
   BOOT_EXIT_EVENT,
@@ -16,6 +17,18 @@ import "@/styles/boot.css";
 type Phase = "loading" | "ready" | "exiting" | "done";
 
 const DOODLE_COUNT = 12;
+
+function subscribeNoop() {
+  return () => {};
+}
+
+function getMountedSnapshot() {
+  return true;
+}
+
+function getMountedServerSnapshot() {
+  return false;
+}
 
 function seed(index: number) {
   return ((index * 2654435761) % 1000) / 1000;
@@ -36,6 +49,11 @@ function doodlePath(index: number) {
 export function BootLoader({ variant = "full" }: { variant?: "full" | "mini" }) {
   const reduce = useReducedMotion();
   const booted = useBootReady();
+  const mounted = useSyncExternalStore(
+    subscribeNoop,
+    getMountedSnapshot,
+    getMountedServerSnapshot,
+  );
   const [phase, setPhase] = useState<Phase>("loading");
   const [shown, setShown] = useState(0);
   const shownRef = useRef(0);
@@ -114,7 +132,8 @@ export function BootLoader({ variant = "full" }: { variant?: "full" | "mini" }) 
   const exiting = phase === "exiting";
   const absorbed = phase !== "loading";
 
-  return (
+  // Portaled to body so ancestor transforms can't become its containing block.
+  const tree = (
     <div className={`boot-loader boot-loader--${variant}`}>
       <motion.div
         className="boot-curtain"
@@ -241,4 +260,6 @@ export function BootLoader({ variant = "full" }: { variant?: "full" | "mini" }) 
       </motion.div>
     </div>
   );
+
+  return mounted ? createPortal(tree, document.body) : tree;
 }
