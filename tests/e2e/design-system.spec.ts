@@ -65,7 +65,7 @@ test("home and join stay inside the viewport at 360px", async ({ browser }) => {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(800);
     const overflow = await page.evaluate(
-      () => document.scrollingElement.scrollWidth - window.innerWidth,
+      () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(overflow, `${route} horizontal overflow`).toBeLessThanOrEqual(0);
     await page.close();
