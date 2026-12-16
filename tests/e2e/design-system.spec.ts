@@ -57,3 +57,17 @@ test("generated share images respond with png", async ({ request }) => {
     expect(response.headers()["content-type"]).toContain("image/png");
   }
 });
+
+test("home and join stay inside the viewport at 360px", async ({ browser }) => {
+  for (const route of ["/", "/join"]) {
+    const page = await browser.newPage({ viewport: { width: 360, height: 740 } });
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(800);
+    const overflow = await page.evaluate(
+      () => document.scrollingElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow, `${route} horizontal overflow`).toBeLessThanOrEqual(0);
+    await page.close();
+  }
+});

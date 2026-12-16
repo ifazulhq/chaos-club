@@ -3453,6 +3453,12 @@
   }
 }
 
+@media (max-width: 400px) {
+  .app-brand .brand-wordmark {
+    display: none;
+  }
+}
+
 @media (max-width: 480px) {
   .app-header-inner {
     gap: 0.5rem;
