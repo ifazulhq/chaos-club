@@ -12,16 +12,6 @@ html[data-theme="light"] body:has(.landing) {
   color: var(--color-paper);
 }
 
-.landing::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  pointer-events: none;
-  opacity: 0.028;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-}
-
 .landing main,
 .landing .footer {
   position: relative;
@@ -855,15 +845,15 @@ html[data-theme="light"] body:has(.landing) {
 
 .tone-violet {
   --accent: var(--color-primary);
-  --accent-soft: rgba(146, 112, 255, 0.16);
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 .tone-coral {
   --accent: var(--color-secondary);
-  --accent-soft: rgba(255, 128, 107, 0.14);
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 .tone-lime {
   --accent: var(--color-highlight);
-  --accent-soft: rgba(196, 241, 107, 0.13);
+  --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
 }
 
 .game-card::before {
@@ -1724,9 +1714,7 @@ html[data-theme="light"] body:has(.landing) {
 }
 
 .invite-panel {
-  border: 1px solid rgba(244, 241, 250, 0.1);
   border-radius: 0.85rem;
-  background: rgba(28, 27, 42, 0.6);
   padding: 0.9rem;
 }
 
@@ -1756,7 +1744,8 @@ html[data-theme="light"] body:has(.landing) {
 }
 
 .invite-code {
-  font-family: var(--font-display);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 1.55rem;
   font-weight: 700;
   letter-spacing: 0.12em;

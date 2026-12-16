@@ -21,6 +21,7 @@ export const metadata: Metadata = {
 export default function ArcadeLandingPage() {
   return (
     <div className="landing arcade-landing">
+      <div className="grain-overlay" aria-hidden="true" />
       <ScrollProgress />
       <Navbar />
 

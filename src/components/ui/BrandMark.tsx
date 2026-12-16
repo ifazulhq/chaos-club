@@ -30,7 +30,7 @@ export function BrandMark({ className, compact = false }: BrandMarkProps) {
           <circle cx="19.2" cy="4.8" r="2.3" fill="var(--color-secondary)" />
         </svg>
       </span>
-      <span className="flex items-baseline gap-1.5 font-display text-[1.05rem] font-bold uppercase leading-none tracking-[-0.04em]">
+      <span className="brand-wordmark flex items-baseline gap-1.5 font-display text-[1.05rem] font-bold uppercase leading-none tracking-[-0.04em]">
         <span>Chaos</span>
         <span className="brand-mark-accent">Club</span>
         {!compact && (

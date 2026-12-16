@@ -3,7 +3,10 @@
 import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { SITE_URL } from "@/config/site";
+
 const SAMPLE_CODE = "CH4OS7";
+const INVITE_HOST = new URL(SITE_URL).host;
 
 export function CopyRoomCode() {
   const [copied, setCopied] = useState(false);
@@ -34,7 +37,7 @@ export function CopyRoomCode() {
   }
 
   return (
-    <div className="invite-panel">
+    <div className="invite-panel glass-card">
       <div className="invite-panel-top">
         <span className="mini-label">Room code · sample</span>
         <span className="invite-live">
@@ -61,7 +64,7 @@ export function CopyRoomCode() {
         </button>
       </div>
 
-      <span className="invite-link">chaos.club/join · one link, zero friction</span>
+      <span className="invite-link">{INVITE_HOST}/join · one link, zero friction</span>
       <span role="status" className="sr-only">
         {copied ? "Sample room code copied to clipboard" : ""}
       </span>

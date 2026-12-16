@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 
 import { Reveal } from "@/components/animations/Reveal";
 import { TiltCard } from "@/components/animations/TiltCard";
@@ -53,7 +53,10 @@ export function GameShowcase() {
               className={game.span === "wide" ? "lg:col-span-7" : "lg:col-span-5"}
             >
               <TiltCard className="h-full">
-                <article className={`game-card group h-full tone-${game.tone}`}>
+                <article
+                  className={`game-card scanlines group h-full tone-${game.tone}`}
+                  style={{ "--accent": game.accent } as CSSProperties}
+                >
                   <div className="game-card-art">
                     <GameArt game={game} />
                   </div>

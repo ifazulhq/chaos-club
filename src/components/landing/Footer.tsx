@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { BrandMark } from "@/components/ui/BrandMark";
+import { SOCIAL_LINKS } from "@/config/site";
 
 export function Footer() {
   return (
@@ -36,12 +37,16 @@ export function Footer() {
 
           <nav aria-label="Elsewhere" className="footer-col">
             <p className="footer-heading">Elsewhere</p>
-            <a href="https://supabase.com" target="_blank" rel="noreferrer">
-              Supabase
-            </a>
-            <a href="https://nextjs.org" target="_blank" rel="noreferrer">
-              Next.js
-            </a>
+            {SOCIAL_LINKS.filter((link) => link.href).map((link) => (
+              <a
+                key={link.label}
+                href={link.href ?? "#"}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {link.label}
+              </a>
+            ))}
             <a href="#top">Back to top ↑</a>
           </nav>
         </div>
