@@ -174,6 +174,47 @@ test.describe("arcade trail landing", () => {
     expect(errors).toEqual([]);
   });
 
+  test("narrow desktops preview on click and wide touch screens preview on tap", async ({
+    browser,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto("/arcade", { waitUntil: "networkidle" });
+    await expect(page.locator(".arcade-touch-stage")).toBeVisible();
+    await page
+      .locator(".arcade-touch-stage")
+      .click({ position: { x: 200, y: 140 } });
+    const cards = page.locator(".trail-layer .trail-card");
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toHaveCount(0, { timeout: 4_000 });
+
+    const context = await browser.newContext({
+      viewport: { width: 1180, height: 820 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const touchPage = await context.newPage();
+    const errors = trackErrors(touchPage);
+    await touchPage.goto("/arcade", { waitUntil: "networkidle" });
+    await expect(touchPage.locator(".arcade-touch-stage")).toBeHidden();
+    await expect(
+      touchPage.locator(".arcade-open-field .arcade-reticle-core"),
+    ).toContainText(/tap the arena/i);
+
+    const stage = await boxOf(touchPage, ".arcade-stage");
+    await touchPage.touchscreen.tap(
+      stage.x + stage.width * 0.72,
+      stage.y + stage.height * 0.45,
+    );
+    const touchCards = touchPage.locator(".trail-layer .trail-card");
+    await expect(touchCards).toHaveCount(1);
+    await expect(touchCards.first()).toHaveClass(/trail-card--mobile/);
+    await expect(touchCards).toHaveCount(0, { timeout: 4_000 });
+
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
   test("touch devices get one small tap preview instead of a cursor trail", async ({
     browser,
   }) => {
