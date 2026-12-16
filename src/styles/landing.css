@@ -87,6 +87,47 @@ html[data-theme="light"] body:has(.landing) {
   }
 }
 
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid color-mix(in srgb, var(--color-highlight) 75%, transparent);
+  border-radius: 999px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.cursor-label {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  padding: 0.14rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-highlight) 45%, transparent);
+  border-radius: 999px;
+  background: rgba(11, 11, 18, 0.92);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--color-highlight);
+  white-space: nowrap;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor-ring {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-ring {
+    display: none;
+  }
+}
+
 /* Navigation */
 
 .nav-shell {
