@@ -1,0 +1,61 @@
+# Asset inventory and licenses
+
+Every visual asset shipped by CHAOS CLUB is either original project artwork, a
+licensed open-source asset, or a local procedural graphic. No external images are
+fetched at runtime, and the cursor trail only uses files served from this
+repository.
+
+## Fonts
+
+| Font          | Source                                                            | License                   | Used in                     |
+| ------------- | ----------------------------------------------------------------- | ------------------------- | --------------------------- |
+| Space Grotesk | [Google Fonts](https://fonts.google.com/specimen/Space+Grotesk)   | SIL Open Font License 1.1 | Display type (`--font-display`) |
+| Inter         | [Google Fonts](https://fonts.google.com/specimen/Inter)           | SIL Open Font License 1.1 | Body type (`--font-body`)   |
+
+Both fonts are self-hosted at build time through `next/font/google`
+(`src/app/layout.tsx`); no font files are committed to the repository.
+
+## Icons
+
+| Asset       | Source                                     | License | Notes                                             |
+| ----------- | ------------------------------------------ | ------- | ------------------------------------------------- |
+| Lucide icons | [`lucide-react`](https://lucide.dev)      | ISC     | Rendered as inline SVG components at runtime.     |
+
+## Illustrations and imagery
+
+| Asset                                                                 | Location                 | Source                                                                 | License / usage                                                                 |
+| --------------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| 26 hand-drawn gaming doodles (`01-gamepad.svg` … `26-dragon-crest.svg`) | `public/gaming-doodles/` | Original vector artwork created for CHAOS CLUB; no third-party source   | Project-owned original artwork. Used by the `/arcade` cursor trail, gallery reel, and reduced-motion spotlight. |
+| CHAOS CLUB mark / favicon                                             | `src/app/icon.svg`       | Original vector artwork created for CHAOS CLUB                         | Project-owned original artwork.                                                  |
+| Landing "floating" game cards                                         | `src/components/landing/GameArt.tsx`, `FloatingElements.tsx` | Original code-drawn UI artwork (HTML/CSS/inline SVG)  | Project-owned original artwork.                                                  |
+| Grain and grid textures                                               | `src/styles/landing.css`, `src/styles/arcade.css` | Procedural CSS gradients and an inline SVG noise data URI | Generated in code; no external files.                                    |
+| README screenshots (`reveal.png`, `final.png`)                        | `docs/screenshots/`      | Captured from the live CHAOS CLUB production app                       | Project-owned captures of the app UI.                                           |
+| Landing-page screenshots (`trail-landing/*.png`)                      | `docs/screenshots/trail-landing/` | Captured by the Playwright suite from the Vercel preview deployment | Project-owned captures of the app UI.                                           |
+| Next.js starter placeholders (`file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg`) | `public/` | Created by the `create-next-app` starter template | Unused by application pages; left untouched from the starter (MIT-licensed Vercel template assets). |
+
+### Removed assets
+
+The earlier raster photo set in `public/gaming-trail/*.jpg` was removed in commit
+`99aafef` and is no longer shipped or referenced by the app. It remains only in
+git history and must not be reintroduced without a documented license.
+
+## Audio
+
+No audio files are shipped. The app uses no sound effects or music.
+
+## Runtime dependencies (reference)
+
+Open-source packages keep their own licenses as declared in `node_modules`: Next.js
+(MIT), React (MIT), Motion (MIT), Lucide (ISC), Supabase JS (Apache-2.0), Zod (MIT),
+React Hook Form (MIT), Tailwind CSS (MIT), `clsx` (MIT), `tailwind-merge` (MIT),
+`@hookform/resolvers` (MIT), `server-only` (MIT). Dev tooling: TypeScript (Apache-2.0),
+ESLint (MIT), Playwright (Apache-2.0).
+
+## Policy
+
+- New imagery must come from this repository's original assets or a documented,
+  royalty-free/generated source; add it to this file before or alongside the
+  commit that introduces it.
+- Never reference external image URLs at runtime.
+- Any future audio must be original, generated, or royalty-free, and listed here
+  with its license.
