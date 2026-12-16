@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { Sparkles } from "lucide-react";
+import Link from "next/link";
 
 import { Magnetic } from "@/components/animations/Magnetic";
 import { FloatingElements } from "@/components/landing/FloatingElements";
@@ -115,6 +116,24 @@ export function HeroSection() {
               <span aria-hidden="true" className="size-1 rounded-full bg-muted/50" />
               <span>Built for phones</span>
             </p>
+
+            <Link
+              href="/arcade"
+              className="group mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-paper/[0.03] px-4 py-2 font-display text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-paper transition-colors hover:border-primary-soft/60 hover:bg-primary/10"
+            >
+              <Sparkles
+                aria-hidden="true"
+                className="size-3.5 text-highlight"
+                strokeWidth={1.6}
+              />
+              <span>Sweep the gaming arcade trail</span>
+              <span
+                aria-hidden="true"
+                className="text-highlight transition-transform group-hover:translate-x-0.5"
+              >
+                →
+              </span>
+            </Link>
           </div>
 
           <div className="hidden lg:block">

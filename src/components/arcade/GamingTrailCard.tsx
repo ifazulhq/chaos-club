@@ -15,6 +15,7 @@ export type TrailItem = {
   driftX: number;
   driftY: number;
   zIndex: number;
+  exiting: boolean;
 };
 
 type GamingTrailCardProps = {
@@ -28,7 +29,7 @@ export function GamingTrailCard({
   isLowPower,
   isMobile = false,
 }: GamingTrailCardProps) {
-  const { image, x, y, rotate, driftX, driftY, zIndex } = item;
+  const { image, x, y, rotate, driftX, driftY, zIndex, exiting } = item;
   const enterDuration = isLowPower ? 0.2 : 0.28;
   const exitDuration = isLowPower ? 0.28 : 0.38;
 
@@ -50,22 +51,25 @@ export function GamingTrailCard({
           y: -driftY * 0.45 + 6,
           rotate: rotate * 0.65,
         }}
-        animate={{
-          opacity: 1,
-          scale: 1,
-          x: driftX * 0.35,
-          y: driftY * 0.35,
-          rotate,
-          transition: { duration: enterDuration, ease: CHAOS_EASE },
-        }}
-        exit={{
-          opacity: 0,
-          scale: 0.93,
-          x: driftX * 0.75,
-          y: driftY * 0.75 + 12,
-          rotate: rotate * 1.15,
-          transition: { duration: exitDuration, ease: CHAOS_EASE },
-        }}
+        animate={
+          exiting
+            ? {
+                opacity: 0,
+                scale: 0.93,
+                x: driftX * 0.75,
+                y: driftY * 0.75 + 12,
+                rotate: rotate * 1.15,
+                transition: { duration: exitDuration, ease: CHAOS_EASE },
+              }
+            : {
+                opacity: 1,
+                scale: 1,
+                x: driftX * 0.35,
+                y: driftY * 0.35,
+                rotate,
+                transition: { duration: enterDuration, ease: CHAOS_EASE },
+              }
+        }
       >
         <div className="trail-card-frame">
           <Image

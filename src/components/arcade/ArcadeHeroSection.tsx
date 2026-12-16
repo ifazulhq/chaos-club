@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { MotionConfig, motion } from "motion/react";
 import { Hand, MousePointer2, Pause, Play, Sparkles } from "lucide-react";
 import Image from "next/image";
 import {
@@ -88,9 +88,8 @@ function createShuffledIndices(count: number, avoidFirst: number): number[] {
 }
 
 export function ArcadeHeroSection() {
-  const motionReduce = useReducedMotion();
   const env = useTrailEnvironment();
-  const reducedMotion = Boolean(motionReduce) || env.reducedMotion;
+  const reducedMotion = env.reducedMotion;
 
   const [paused, setPaused] = useState(false);
   const [items, setItems] = useState<TrailItem[]>([]);
@@ -106,12 +105,61 @@ export function ArcadeHeroSection() {
   const shuffledBagRef = useRef<number[]>([]);
   const lastPickedRef = useRef(-1);
   const nextIdRef = useRef(1);
+  const itemsRef = useRef<TrailItem[]>([]);
   const timersRef = useRef<Map<number, number>>(new Map());
+  const exitTimersRef = useRef<Map<number, number>>(new Map());
 
   const maxActive = env.isLowPower ? 3 : 5;
   const minDistance = env.isLowPower ? 122 : 88;
   const minIntervalMs = env.isLowPower ? 155 : 100;
   const lingerMs = env.isLowPower ? 540 : 720;
+  const exitDurationMs = env.isLowPower ? 280 : 380;
+
+  const commitItems = useCallback((next: TrailItem[]) => {
+    itemsRef.current = next;
+    setItems(next);
+  }, []);
+
+  // Each card leaves the DOM on its own exit timer, so long sweeps never pile
+  // up invisible cards waiting for AnimatePresence to clear a whole batch.
+  const startExit = useCallback(
+    (id: number) => {
+      const lingerTimer = timersRef.current.get(id);
+      if (lingerTimer !== undefined) {
+        window.clearTimeout(lingerTimer);
+        timersRef.current.delete(id);
+      }
+
+      const current = itemsRef.current;
+      const target = current.find((entry) => entry.id === id);
+      if (!target || target.exiting) return;
+
+      commitItems(
+        current.map((entry) =>
+          entry.id === id ? { ...entry, exiting: true } : entry,
+        ),
+      );
+
+      const exitTimer = window.setTimeout(() => {
+        exitTimersRef.current.delete(id);
+        commitItems(itemsRef.current.filter((entry) => entry.id !== id));
+      }, exitDurationMs + 40);
+      exitTimersRef.current.set(id, exitTimer);
+    },
+    [commitItems, exitDurationMs],
+  );
+
+  const clearTrail = useCallback(() => {
+    for (const timerId of timersRef.current.values()) {
+      window.clearTimeout(timerId);
+    }
+    timersRef.current.clear();
+    for (const timerId of exitTimersRef.current.values()) {
+      window.clearTimeout(timerId);
+    }
+    exitTimersRef.current.clear();
+    commitItems([]);
+  }, [commitItems]);
 
   const drawRandomDoodleIndex = useCallback(() => {
     if (shuffledBagRef.current.length === 0) {
@@ -128,14 +176,10 @@ export function ArcadeHeroSection() {
   const handleTogglePause = useCallback(() => {
     const nextPaused = !paused;
     if (nextPaused) {
-      for (const timerId of timersRef.current.values()) {
-        window.clearTimeout(timerId);
-      }
-      timersRef.current.clear();
-      setItems([]);
+      clearTrail();
     }
     setPaused(nextPaused);
-  }, [paused]);
+  }, [paused, clearTrail]);
 
   const measureSafeZones = useCallback(() => {
     const stage = stageRef.current;
@@ -182,11 +226,16 @@ export function ArcadeHeroSection() {
 
   useEffect(() => {
     const timers = timersRef.current;
+    const exitTimers = exitTimersRef.current;
     return () => {
       for (const timerId of timers.values()) {
         window.clearTimeout(timerId);
       }
       timers.clear();
+      for (const timerId of exitTimers.values()) {
+        window.clearTimeout(timerId);
+      }
+      exitTimers.clear();
     };
   }, []);
 
@@ -225,39 +274,29 @@ export function ArcadeHeroSection() {
         driftX,
         driftY,
         zIndex: 10 + (id % 20),
+        exiting: false,
       };
 
       setActiveIndex(imageIndex);
 
       if (singleMode) {
-        for (const timerId of timersRef.current.values()) {
-          window.clearTimeout(timerId);
+        for (const old of itemsRef.current) {
+          if (!old.exiting) startExit(old.id);
         }
-        timersRef.current.clear();
-        setItems([newItem]);
       } else {
-        setItems((prev) => {
-          const kept = prev.length >= limit ? prev.slice(-(limit - 1)) : prev;
-          const evicted = prev.slice(0, Math.max(0, prev.length - (limit - 1)));
-          for (const old of evicted) {
-            const oldTimer = timersRef.current.get(old.id);
-            if (oldTimer !== undefined) {
-              window.clearTimeout(oldTimer);
-              timersRef.current.delete(old.id);
-            }
-          }
-          return [...kept, newItem];
-        });
+        const active = itemsRef.current.filter((entry) => !entry.exiting);
+        const excess = active.length - (limit - 1);
+        if (excess > 0) {
+          for (const old of active.slice(0, excess)) startExit(old.id);
+        }
       }
 
-      const timeoutId = window.setTimeout(() => {
-        timersRef.current.delete(id);
-        setItems((prev) => prev.filter((entry) => entry.id !== id));
-      }, durationMs);
+      commitItems([...itemsRef.current, newItem]);
 
+      const timeoutId = window.setTimeout(() => startExit(id), durationMs);
       timersRef.current.set(id, timeoutId);
     },
-    [],
+    [commitItems, startExit],
   );
 
   const handleDesktopPointerMove = useCallback(
@@ -358,7 +397,9 @@ export function ArcadeHeroSection() {
       if (!stage) return;
 
       const stageRect = stage.getBoundingClientRect();
-      const zoneRect = touchStage
+      const touchStageVisible =
+        touchStage !== null && touchStage.offsetParent !== null;
+      const zoneRect = touchStageVisible
         ? touchStage.getBoundingClientRect()
         : stageRect;
 
@@ -399,10 +440,21 @@ export function ArcadeHeroSection() {
 
   const handleTouchStageTap = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
-      if (event.pointerType === "mouse" && !env.isCoarsePointer) return;
       triggerMobileTapPreview(event.clientX, event.clientY);
     },
-    [env.isCoarsePointer, triggerMobileTapPreview],
+    [triggerMobileTapPreview],
+  );
+
+  const handleStagePointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+      const targetEl = event.target as Element | null;
+      if (targetEl?.closest("a, button, input, [role='button'], [data-trail-safe]")) {
+        return;
+      }
+      triggerMobileTapPreview(event.clientX, event.clientY);
+    },
+    [triggerMobileTapPreview],
   );
 
   const handleDockSelect = useCallback(
@@ -483,6 +535,7 @@ export function ArcadeHeroSection() {
   const shouldPulsePhrases = !reducedMotion && !env.isLowPower;
 
   return (
+    <MotionConfig reducedMotion="user">
     <section
       id="top"
       className="hero arcade-hero relative isolate"
@@ -497,6 +550,7 @@ export function ArcadeHeroSection() {
           className="arcade-stage"
           onPointerEnter={() => setIsHoveringArena(true)}
           onPointerMove={handleDesktopPointerMove}
+          onPointerDown={handleStagePointerDown}
           onPointerLeave={handleDesktopPointerLeave}
         >
           <span className="arcade-corner arcade-corner--tl" aria-hidden="true" />
@@ -507,16 +561,14 @@ export function ArcadeHeroSection() {
           {/* Trail layer stays strictly inside the stage and beneath protected copy/controls */}
           {!reducedMotion && (
             <div className="trail-layer" aria-hidden="true">
-              <AnimatePresence>
-                {visibleItems.map((item) => (
-                  <GamingTrailCard
-                    key={item.id}
-                    item={item}
-                    isLowPower={env.isLowPower}
-                    isMobile={env.isCoarsePointer}
-                  />
-                ))}
-              </AnimatePresence>
+              {visibleItems.map((item) => (
+                <GamingTrailCard
+                  key={item.id}
+                  item={item}
+                  isLowPower={env.isLowPower}
+                  isMobile={env.isCoarsePointer}
+                />
+              ))}
             </div>
           )}
 
@@ -537,7 +589,7 @@ export function ArcadeHeroSection() {
                 className="arcade-hero-type mt-5 sm:mt-6"
                 aria-label="Your squad. Your arena. Your chaos."
                 variants={headlineContainer}
-                initial={reducedMotion ? false : "hidden"}
+                initial="hidden"
                 animate="show"
               >
                 <span className="hero-line">
@@ -641,9 +693,21 @@ export function ArcadeHeroSection() {
                 >
                   <div className="arcade-reticle-ring" />
                   <div className="arcade-reticle-core">
-                    <MousePointer2 className="size-4 text-highlight" />
-                    <span>Move cursor across the arena</span>
-                    <small>Random gaming doodles follow your path</small>
+                    {env.isCoarsePointer ? (
+                      <Hand className="size-4 text-highlight" />
+                    ) : (
+                      <MousePointer2 className="size-4 text-highlight" />
+                    )}
+                    <span>
+                      {env.isCoarsePointer
+                        ? "Tap the arena to preview"
+                        : "Move cursor across the arena"}
+                    </span>
+                    <small>
+                      {env.isCoarsePointer
+                        ? "One gaming doodle per tap"
+                        : "Random gaming doodles follow your path"}
+                    </small>
                   </div>
                 </div>
               )}
@@ -765,7 +829,7 @@ export function ArcadeHeroSection() {
                   onClick={handleTogglePause}
                   className="arcade-toggle-btn"
                   aria-pressed={paused}
-                  aria-label={paused ? "Resume photo trail" : "Pause photo trail"}
+                  aria-label={paused ? "Resume gaming trail" : "Pause gaming trail"}
                 >
                   {paused ? (
                     <>
@@ -787,5 +851,6 @@ export function ArcadeHeroSection() {
 
       <ScrollIndicator />
     </section>
+    </MotionConfig>
   );
 }
