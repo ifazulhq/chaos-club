@@ -7,13 +7,23 @@ repository.
 
 ## Fonts
 
+Currently loaded (self-hosted at build time via `next/font/google` in
+`src/app/layout.tsx`; no font files are committed):
+
 | Font          | Source                                                            | License                   | Used in                     |
 | ------------- | ----------------------------------------------------------------- | ------------------------- | --------------------------- |
 | Space Grotesk | [Google Fonts](https://fonts.google.com/specimen/Space+Grotesk)   | SIL Open Font License 1.1 | Display type (`--font-display`) |
 | Inter         | [Google Fonts](https://fonts.google.com/specimen/Inter)           | SIL Open Font License 1.1 | Body type (`--font-body`)   |
 
-Both fonts are self-hosted at build time through `next/font/google`
-(`src/app/layout.tsx`); no font files are committed to the repository.
+Approved for the Phase 1 design-system upgrade (owner sign-off 2026-12-17).
+These replace/augment the faces above when Phase 1 lands; all are free and
+self-hosted through `next/font/google`:
+
+| Font               | Source                                                                  | License                   | Planned use                          |
+| ------------------ | ----------------------------------------------------------------------- | ------------------------- | ------------------------------------ |
+| Bricolage Grotesque | [Google Fonts](https://fonts.google.com/specimen/Bricolage+Grotesque)   | SIL Open Font License 1.1 | Expressive display (`--font-display`) |
+| Inter              | [Google Fonts](https://fonts.google.com/specimen/Inter)                 | SIL Open Font License 1.1 | Body (`--font-body`, unchanged)       |
+| JetBrains Mono     | [Google Fonts](https://fonts.google.com/specimen/JetBrains+Mono)        | SIL Open Font License 1.1 | Timers & room codes (`--font-mono`)   |
 
 ## Icons
 
