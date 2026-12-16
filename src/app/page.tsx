@@ -8,6 +8,7 @@ import { HeroSection } from "@/components/landing/HeroSection";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { Navbar } from "@/components/landing/Navbar";
 import { ScrollProgress } from "@/components/landing/ScrollProgress";
+import { SmoothScroll } from "@/components/landing/SmoothScroll";
 
 import "@/styles/landing.css";
 
@@ -17,6 +18,7 @@ export default function HomePage() {
       <BootLoader />
       <div className="grain-overlay" aria-hidden="true" />
       <ScrollProgress />
+      <SmoothScroll />
       <CursorGlow />
       <Navbar />
 
