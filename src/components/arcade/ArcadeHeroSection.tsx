@@ -815,7 +815,7 @@ export function ArcadeHeroSection() {
                         width={img.width}
                         height={img.height}
                         unoptimized
-                        loading={env.isLowPower ? "lazy" : "eager"}
+                        loading={index < 3 ? "eager" : "lazy"}
                         className="arcade-reel-thumb"
                       />
                     </button>
