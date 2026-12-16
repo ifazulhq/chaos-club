@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Magnetic } from "@/components/animations/Magnetic";
 import { useBootReady } from "@/components/boot/useBootReady";
 import { FloatingElements } from "@/components/landing/FloatingElements";
+import { FlowField } from "@/components/landing/FlowField";
 import { ScrollIndicator } from "@/components/landing/ScrollIndicator";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { CHAOS_EASE } from "@/lib/motion";
@@ -49,6 +50,7 @@ export function HeroSection() {
   return (
     <section id="top" className="hero relative isolate">
       <div className="hero-atmosphere" aria-hidden="true" />
+      <FlowField />
       <div className="hero-gridlines" aria-hidden="true" />
       <div className="hero-particles" aria-hidden="true">
         {Array.from({ length: 14 }).map((_, index) => (
