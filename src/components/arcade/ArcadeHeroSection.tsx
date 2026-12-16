@@ -765,7 +765,7 @@ export function ArcadeHeroSection() {
                   onClick={handleTogglePause}
                   className="arcade-toggle-btn"
                   aria-pressed={paused}
-                  aria-label={paused ? "Resume photo trail" : "Pause photo trail"}
+                  aria-label={paused ? "Resume gaming trail" : "Pause gaming trail"}
                 >
                   {paused ? (
                     <>
