@@ -15,6 +15,23 @@ export type RoomSignal = {
  * clients respond by fetching the authoritative snapshot.
  */
 export async function broadcastRoomUpdate(signal: RoomSignal): Promise<boolean> {
+  return broadcastRoomEvent(signal.code, "room:update", {
+    status: signal.status,
+    stateVersion: signal.stateVersion,
+    deadlineAt: signal.deadlineAt,
+    currentRound: signal.currentRound,
+  });
+}
+
+/**
+ * Fire-and-forget server broadcast on a public room channel. Carries only
+ * non-sensitive routing data; clients react by fetching authoritative state.
+ */
+export async function broadcastRoomEvent(
+  code: string,
+  event: string,
+  payload: Record<string, unknown>,
+): Promise<boolean> {
   try {
     const env = serverEnv();
     const endpoint = new URL("/realtime/v1/api/broadcast", env.NEXT_PUBLIC_SUPABASE_URL);
@@ -31,15 +48,10 @@ export async function broadcastRoomUpdate(signal: RoomSignal): Promise<boolean> 
       body: JSON.stringify({
         messages: [
           {
-            topic: `room:${signal.code}`,
-            event: "room:update",
+            topic: `room:${code}`,
+            event,
             private: false,
-            payload: {
-              status: signal.status,
-              stateVersion: signal.stateVersion,
-              deadlineAt: signal.deadlineAt,
-              currentRound: signal.currentRound,
-            },
+            payload,
           },
         ],
       }),

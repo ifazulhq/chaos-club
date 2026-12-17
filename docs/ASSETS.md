@@ -51,7 +51,12 @@ git history and must not be reintroduced without a documented license.
 
 ## Audio
 
-No audio files are shipped. The app uses no sound effects or music.
+No audio files are shipped. All sound is **procedurally generated at runtime** with the
+Web Audio API (`src/lib/sound.ts`): short oscillator envelopes for the countdown tick,
+GO, prompt, submit, reveal, round-win and emote cues. These are original synthesis code,
+not recordings, so there is no third-party audio license to track. Sound is **muted by
+default**; the header toggle (`SoundToggle`) persists the choice in `localStorage`
+(`chaos-sound`) and also gates haptics (`src/lib/haptics.ts`, `navigator.vibrate`).
 
 ## Runtime dependencies (reference)
 
