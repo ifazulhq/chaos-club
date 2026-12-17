@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { JoinRoomForm } from "@/components/app/JoinRoomForm";
 import { PageHero } from "@/components/app/PageHero";
+import { BootLoader } from "@/components/boot/BootLoader";
 
 export const metadata: Metadata = {
   title: "Join a room",
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 export default function JoinPage() {
   return (
     <div className="app-page">
+      <BootLoader variant="mini" />
       <PageHero
         eyebrow="GOT A CODE?"
         title={

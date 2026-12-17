@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem("chaos-booted", "1");
+  });
+});
+
 test("home renders brand fonts, grain overlay and real invite host", async ({ page }) => {
   const errors: string[] = [];
   page.on("console", (msg) => {
@@ -60,7 +66,11 @@ test("generated share images respond with png", async ({ request }) => {
 
 test("home and join stay inside the viewport at 360px", async ({ browser }) => {
   for (const route of ["/", "/join"]) {
-    const page = await browser.newPage({ viewport: { width: 360, height: 740 } });
+    const context = await browser.newContext({ viewport: { width: 360, height: 740 } });
+    await context.addInitScript(() => {
+      sessionStorage.setItem("chaos-booted", "1");
+    });
+    const page = await context.newPage();
     await page.goto(route);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(800);
@@ -68,6 +78,6 @@ test("home and join stay inside the viewport at 360px", async ({ browser }) => {
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(overflow, `${route} horizontal overflow`).toBeLessThanOrEqual(0);
-    await page.close();
+    await context.close();
   }
 });

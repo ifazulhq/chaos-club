@@ -23,6 +23,12 @@ function trackErrors(page: Page) {
   return errors;
 }
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem("chaos-booted", "1");
+  });
+});
+
 async function boxOf(page: Page, selector: string) {
   const box = await page.locator(selector).first().boundingBox();
   if (!box) throw new Error(`No bounding box for ${selector}`);
@@ -193,6 +199,9 @@ test.describe("arcade trail landing", () => {
       hasTouch: true,
       isMobile: true,
     });
+    await context.addInitScript(() => {
+      sessionStorage.setItem("chaos-booted", "1");
+    });
     const touchPage = await context.newPage();
     const errors = trackErrors(touchPage);
     await touchPage.goto("/arcade", { waitUntil: "networkidle" });
@@ -215,7 +224,7 @@ test.describe("arcade trail landing", () => {
     await context.close();
   });
 
-  test("touch devices get one small tap preview instead of a cursor trail", async ({
+  test("touch devices get tap previews with bursts and a finger-drag trail", async ({
     browser,
   }) => {
     const context = await browser.newContext({
@@ -223,6 +232,9 @@ test.describe("arcade trail landing", () => {
       deviceScaleFactor: 2,
       hasTouch: true,
       isMobile: true,
+    });
+    await context.addInitScript(() => {
+      sessionStorage.setItem("chaos-booted", "1");
     });
     const page = await context.newPage();
     const errors = trackErrors(page);
@@ -241,9 +253,39 @@ test.describe("arcade trail landing", () => {
     expect(size?.width ?? 0).toBeLessThanOrEqual(160);
     expect(size?.height ?? 0).toBeLessThanOrEqual(200);
 
+    const bursts = page.locator(".trail-layer .trail-burst");
+    await expect(bursts).toHaveCount(1);
+    await expect(bursts).toHaveCount(0, { timeout: 2_000 });
+
     await touchStage.tap({ position: { x: 90, y: 130 } });
     await page.waitForTimeout(500);
     await expect(cards).toHaveCount(1);
+
+    const cdp = await context.newCDPSession(page);
+    const zone = await touchStage.boundingBox();
+    if (!zone) throw new Error("No touch zone bounding box");
+    const startX = zone.x + 50;
+    const startY = zone.y + zone.height / 2;
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: startX, y: startY }],
+    });
+    for (let step = 1; step <= 6; step += 1) {
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: startX + step * 38, y: startY }],
+      });
+      await page.waitForTimeout(70);
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+
+    const dragCount = await cards.count();
+    expect(dragCount, "drag spawns a trail, not a single preview").toBeGreaterThanOrEqual(2);
+    expect(dragCount).toBeLessThanOrEqual(6);
+    await expect(page.locator(".trail-layer .trail-card--mobile")).toHaveCount(dragCount);
+
+    await page.waitForTimeout(600);
+    expect(await cards.count(), "drag trail respects the 3-card touch limit").toBeLessThanOrEqual(3);
 
     await expect(cards).toHaveCount(0, { timeout: 4_000 });
     expect(errors).toEqual([]);

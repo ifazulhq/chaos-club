@@ -65,6 +65,8 @@ export const viewport: Viewport = {
 
 const themeScript = `(function(){try{var stored=localStorage.getItem("chaos-theme");var theme=stored==="light"||stored==="dark"?stored:"dark";document.documentElement.dataset.theme=theme;}catch(error){document.documentElement.dataset.theme="dark";}})();`;
 
+const bootScript = `(function(){try{if(sessionStorage.getItem("chaos-booted")==="1")document.documentElement.dataset.booted="1";}catch(error){}})();`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
@@ -74,6 +76,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       data-scroll-behavior="smooth"
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-svh bg-ink font-body text-paper antialiased">
