@@ -3,7 +3,7 @@
 import { ArrowLeft, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { FormNotice } from "@/components/app/FormNotice";
 import { GameIcon } from "@/components/app/GameIcon";
@@ -27,6 +27,8 @@ import { TimerRing } from "@/components/play/TimerRing";
 import { usePlayCues } from "@/components/play/usePlayCues";
 import { GAMES, getGame, type Game } from "@/games/registry";
 import { useEmotes } from "@/hooks/useEmotes";
+import { useVisualViewport } from "@/hooks/useVisualViewport";
+import { useWakeLock } from "@/hooks/useWakeLock";
 import type { RoomSnapshot, RoomStatus } from "@/lib/rooms/types";
 import { cn } from "@/lib/utils";
 
@@ -71,15 +73,23 @@ function stageTitle(status: RoomStatus, game: Game) {
 export function PlayRoom({ initialSnapshot }: { initialSnapshot: RoomSnapshot }) {
   const router = useRouter();
   const game = getGame(initialSnapshot.room.gameSlug) ?? GAMES[0];
+  const goToRoom = useCallback(
+    (newCode: string) => {
+      router.push(`/room/${newCode}`);
+    },
+    [router],
+  );
   const { snapshot, clockOffset, connection, fatal, refresh, tick } = useRoomSync(
     initialSnapshot.room.code,
     initialSnapshot,
+    goToRoom,
   );
   const now = useNow();
 
   const [error, setError] = useState<string | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [rematching, setRematching] = useState(false);
   const tickAtZero = useRef<string | null>(null);
 
   const room = snapshot.room;
@@ -94,9 +104,31 @@ export function PlayRoom({ initialSnapshot }: { initialSnapshot: RoomSnapshot })
   const displayRound = Math.max(room.currentRound, 1);
 
   usePlayCues(snapshot, remaining);
+  useWakeLock(active);
+  useVisualViewport();
 
   const { emotes, send, ready } = useEmotes(room.code, snapshot.you.guestId);
   const youNickname = youPlayer?.nickname ?? "You";
+
+  async function rematch() {
+    setRematching(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/rooms/${room.code}/rematch`, { method: "POST" });
+      if (!response.ok) {
+        const data = (await response.json().catch(() => null)) as { error?: string } | null;
+        setError(data?.error ?? "Couldn't start a rematch.");
+        setRematching(false);
+        return;
+      }
+      const data = (await response.json()) as { roomCode?: string };
+      if (data.roomCode) router.push(`/room/${data.roomCode}`);
+      else setRematching(false);
+    } catch {
+      setError("Network hiccup. Try again.");
+      setRematching(false);
+    }
+  }
 
   useEffect(() => {
     if (!active || remaining !== 0) return;
@@ -317,7 +349,13 @@ export function PlayRoom({ initialSnapshot }: { initialSnapshot: RoomSnapshot })
       <main className="play-stage">
         {room.status === "CANCELLED" && <ClosedPlay />}
 
-        {room.status === "FINISHED" && <FinalStandings snapshot={snapshot} />}
+        {room.status === "FINISHED" && (
+          <FinalStandings
+            snapshot={snapshot}
+            onRematch={snapshot.you.isHost ? rematch : undefined}
+            rematching={rematching}
+          />
+        )}
 
         {room.status === "STARTING" && (
           <MatchCountdown game={game} snapshot={snapshot} remaining={remaining} />

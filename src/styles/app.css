@@ -3767,7 +3767,7 @@
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 6rem;
+  bottom: calc(6rem + var(--vv-bottom, 0px));
   height: 0;
   pointer-events: none;
   z-index: 55;

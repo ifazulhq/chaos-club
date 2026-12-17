@@ -14,7 +14,11 @@ export const CONNECTION_LABEL: Record<Connection, string> = {
   offline: "Polling fallback",
 };
 
-export function useRoomSync(code: string, initialSnapshot: RoomSnapshot) {
+export function useRoomSync(
+  code: string,
+  initialSnapshot: RoomSnapshot,
+  onRematch?: (newCode: string) => void,
+) {
   const [snapshot, setSnapshot] = useState(initialSnapshot);
   const [clockOffset, setClockOffset] = useState(
     () => Date.parse(initialSnapshot.room.serverTime) - Date.now(),
@@ -24,6 +28,11 @@ export function useRoomSync(code: string, initialSnapshot: RoomSnapshot) {
 
   const inFlight = useRef(false);
   const mounted = useRef(true);
+  const rematchRef = useRef(onRematch);
+
+  useEffect(() => {
+    rematchRef.current = onRematch;
+  }, [onRematch]);
 
   useEffect(() => {
     mounted.current = true;
@@ -104,7 +113,7 @@ export function useRoomSync(code: string, initialSnapshot: RoomSnapshot) {
   }, [active, refresh, tick, heartbeat]);
 
   useEffect(() => {
-    if (!active) return;
+    if (fatal) return;
 
     const client = supabaseBrowser();
     if (!client) {
@@ -118,6 +127,10 @@ export function useRoomSync(code: string, initialSnapshot: RoomSnapshot) {
       .channel(`room:${code}`, { config: { broadcast: { self: false } } })
       .on("broadcast", { event: "room:update" }, () => {
         void refresh();
+      })
+      .on("broadcast", { event: "room:rematch" }, (message) => {
+        const next = (message.payload as { code?: unknown })?.code;
+        if (typeof next === "string" && next) rematchRef.current?.(next);
       })
       .subscribe((state) => {
         if (disposed) return;
@@ -133,7 +146,7 @@ export function useRoomSync(code: string, initialSnapshot: RoomSnapshot) {
       disposed = true;
       void client.removeChannel(channel);
     };
-  }, [active, refresh, code]);
+  }, [fatal, refresh, code]);
 
   useEffect(() => {
     if (!active) return;

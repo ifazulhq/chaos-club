@@ -1,6 +1,6 @@
 "use client";
 
-import { Crown, Trophy } from "lucide-react";
+import { Crown, RotateCcw, Trophy } from "lucide-react";
 import Link from "next/link";
 
 import { Avatar } from "@/components/ui/Avatar";
@@ -103,7 +103,15 @@ export function RoundScoreboard({ snapshot }: { snapshot: RoomSnapshot }) {
   );
 }
 
-export function FinalStandings({ snapshot }: { snapshot: RoomSnapshot }) {
+export function FinalStandings({
+  snapshot,
+  onRematch,
+  rematching = false,
+}: {
+  snapshot: RoomSnapshot;
+  onRematch?: () => void;
+  rematching?: boolean;
+}) {
   const standings = [...snapshot.players].sort(
     (a, b) =>
       b.score - a.score ||
@@ -205,9 +213,20 @@ export function FinalStandings({ snapshot }: { snapshot: RoomSnapshot }) {
       </ol>
 
       <div className="play-final-actions">
+        {onRematch && (
+          <button
+            type="button"
+            className="app-btn app-btn-primary app-btn-lg"
+            onClick={onRematch}
+            disabled={rematching}
+          >
+            <RotateCcw aria-hidden="true" className="size-4" />
+            {rematching ? "Setting up…" : "Play again with this crew"}
+          </button>
+        )}
         <Link
           href={`/create-room?game=${snapshot.room.gameSlug}`}
-          className="app-btn app-btn-primary app-btn-lg"
+          className={cn("app-btn app-btn-lg", onRematch ? "app-btn-ghost" : "app-btn-primary")}
         >
           Start another room
         </Link>

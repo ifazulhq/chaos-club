@@ -16,6 +16,7 @@ const DEFINITIONS: Record<string, ErrorDefinition> = {
   ROOM_FULL: { status: 409, code: "ROOM_FULL", message: "That room is full." },
   ROOM_EXPIRED: { status: 410, code: "ROOM_EXPIRED", message: "That room expired before anyone joined." },
   ROOM_NOT_WAITING: { status: 409, code: "ROOM_NOT_WAITING", message: "That room is already in progress." },
+  ROOM_NOT_FINISHED: { status: 409, code: "ROOM_NOT_FINISHED", message: "A rematch is available once the match finishes." },
   NOT_HOST: { status: 403, code: "NOT_HOST", message: "Only the host can do that." },
   NOT_MEMBER: { status: 403, code: "NOT_MEMBER", message: "You're not in this room." },
   NOT_ENOUGH_PLAYERS: {

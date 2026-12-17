@@ -175,6 +175,34 @@ export async function cancelRoom(roomId: string, guestId: string) {
   return parse(roomChangedResultSchema, data);
 }
 
+export async function rematchRoom(roomId: string, guestId: string) {
+  ensureBackend();
+  const snapshot = await getRoomSnapshot(roomId, guestId);
+  if (!snapshot.you.isHost) {
+    throw new RoomApiError(403, "NOT_HOST", "Only the host can start a rematch.");
+  }
+  if (snapshot.room.status !== "FINISHED") {
+    throw new RoomApiError(
+      409,
+      "ROOM_NOT_FINISHED",
+      "A rematch is available once the match finishes.",
+    );
+  }
+
+  const created = await createRoomForGuest({
+    hostId: guestId,
+    game: snapshot.room.gameSlug,
+    maxPlayers: snapshot.room.maxPlayers,
+  });
+
+  for (const player of snapshot.players) {
+    if (player.guestId === guestId) continue;
+    await joinRoomForGuest({ guestId: player.guestId, code: created.code });
+  }
+
+  return { code: created.code, signal: created.signal };
+}
+
 export async function submitAnswer(
   roomId: string,
   guestId: string,

@@ -289,6 +289,7 @@ test.describe("in-room polish", () => {
     const third = await newPlayer(browser, "E2E-P4-F3", "lime", PHONE);
     const players = [host, second, third];
     const code = await createRoom(host, "hot-takes", 6);
+    let rematchCode: string | null = null;
 
     try {
       await joinRoom(second, code);
@@ -363,7 +364,37 @@ test.describe("in-room polish", () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(overflow).toBeLessThanOrEqual(1);
+
+      // Rematch: host starts a fresh room and every player is carried over.
+      const peerPage = await second.context.newPage();
+      const thirdPage = await third.context.newPage();
+      await peerPage.goto(`/room/${code}/play`, { waitUntil: "domcontentloaded" });
+      await thirdPage.goto(`/room/${code}/play`, { waitUntil: "domcontentloaded" });
+      await expect(peerPage.locator(".play-final")).toBeVisible({ timeout: 20_000 });
+      await expect(thirdPage.locator(".play-final")).toBeVisible({ timeout: 20_000 });
+
+      const again = page.getByRole("button", { name: /play again with this crew/i });
+      await expect(again).toBeVisible();
+      await again.click();
+
+      await expect(page).toHaveURL(/\/room\/[A-Z0-9]{6}$/, { timeout: 20_000 });
+      const newCode = page.url().split("/room/")[1];
+      expect(newCode).not.toBe(code);
+      rematchCode = newCode;
+
+      await expect(peerPage).toHaveURL(new RegExp(`/room/${newCode}$`), { timeout: 20_000 });
+      await expect(thirdPage).toHaveURL(new RegExp(`/room/${newCode}$`), { timeout: 20_000 });
+
+      const fresh = await apiGet(host, `/api/rooms/${newCode}`);
+      const freshBody = await fresh.json();
+      expect(freshBody.room.status).toBe("WAITING");
+      expect(freshBody.players).toHaveLength(3);
+      await page.screenshot({
+        path: path.join(SHOT_DIR, "rematch-390.png"),
+        animations: "disabled",
+      });
     } finally {
+      if (rematchCode) await apiPost(host, `/api/rooms/${rematchCode}/cancel`).catch(() => {});
       await teardown(host, code, players);
     }
   });
