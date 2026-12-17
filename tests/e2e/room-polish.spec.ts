@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { expect, test, type Browser, type BrowserContext } from "@playwright/test";
+import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 
 const SHOT_DIR = path.join(process.cwd(), "docs", "screenshots", "phase-4");
 
@@ -108,6 +108,56 @@ async function teardown(host: Player, code: string, players: Player[]) {
   await Promise.all(players.map((player) => player.context.close().catch(() => {})));
 }
 
+async function clock(host: Player, code: string) {
+  const res = await apiGet(host, `/api/rooms/${code}`);
+  expect(res.status()).toBe(200);
+  const body = await res.json();
+  return {
+    status: body.room.status as string,
+    round: body.room.currentRound as number,
+    deadline: body.room.deadlineAt as string | null,
+    serverTime: body.room.serverTime as string,
+  };
+}
+
+// The ring restarts whenever the phase rolls over, so only compare offsets
+// inside one submission window that the server still reports unchanged.
+async function expectRingDrains(page: Page, host: Player, code: string) {
+  const readOffset = () =>
+    page
+      .locator(".play-ring-value")
+      .evaluate((node) => Number(node.getAttribute("stroke-dashoffset")));
+
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    await waitForStatus(host, code, "ROUND_SUBMISSION");
+    const before = await clock(host, code);
+    const remaining = before.deadline
+      ? Date.parse(before.deadline) - Date.parse(before.serverTime)
+      : 0;
+
+    if (remaining < 6000) {
+      await page.waitForTimeout(Math.max(remaining, 0) + 500);
+      continue;
+    }
+
+    const first = await readOffset();
+    await page.waitForTimeout(1200);
+    const second = await readOffset();
+    const after = await clock(host, code);
+
+    if (
+      after.status === "ROUND_SUBMISSION" &&
+      after.round === before.round &&
+      after.deadline === before.deadline
+    ) {
+      expect(second, "ring must drain as the deadline approaches").toBeGreaterThan(first);
+      return;
+    }
+  }
+
+  throw new Error(`room ${code} never held a submission window long enough to measure the ring`);
+}
+
 const PHONE = { width: 390, height: 844 };
 
 test.describe("in-room polish", () => {
@@ -144,16 +194,8 @@ test.describe("in-room polish", () => {
       });
 
       // A timed phase must show the ring, and the ring must actually drain.
-      await waitForStatus(host, code, "ROUND_SUBMISSION");
       await expect(page.locator(".play-ring-value")).toBeVisible({ timeout: 20_000 });
-      const readOffset = () =>
-        page
-          .locator(".play-ring-value")
-          .evaluate((node) => Number(node.getAttribute("stroke-dashoffset")));
-      const first = await readOffset();
-      await page.waitForTimeout(2500);
-      const second_ = await readOffset();
-      expect(second_, "ring must drain as the deadline approaches").toBeGreaterThan(first);
+      await expectRingDrains(page, host, code);
 
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
