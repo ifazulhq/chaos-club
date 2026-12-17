@@ -3,7 +3,6 @@ import path from "node:path";
 
 import { expect, test, type Browser, type BrowserContext } from "@playwright/test";
 
-const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 const SHOT_DIR = path.join(process.cwd(), "docs", "screenshots", "phase-4");
 
 function bypassSecret(): string | undefined {
@@ -164,6 +163,131 @@ test.describe("in-room polish", () => {
         animations: "disabled",
       });
       expect(errors, "no uncaught page errors").toEqual([]);
+    } finally {
+      await teardown(host, code, players);
+    }
+  });
+
+  test("reveal animates in on a phone", async ({ browser }) => {
+    const host = await newPlayer(browser, "E2E-P4-RH", "violet", PHONE);
+    const second = await newPlayer(browser, "E2E-P4-R2", "coral", PHONE);
+    const third = await newPlayer(browser, "E2E-P4-R3", "lime", PHONE);
+    const players = [host, second, third];
+    const code = await createRoom(host, "hot-takes", 6);
+
+    try {
+      await joinRoom(second, code);
+      await joinRoom(third, code);
+      await apiPost(host, `/api/rooms/${code}/start`);
+
+      const page = await host.context.newPage();
+      await page.goto(`/room/${code}/play`, { waitUntil: "domcontentloaded" });
+      await waitForStatus(host, code, "ROUND_SUBMISSION");
+
+      await apiPost(host, `/api/rooms/${code}/submissions`, { choice: "A" });
+      await apiPost(second, `/api/rooms/${code}/submissions`, { choice: "A" });
+      await apiPost(third, `/api/rooms/${code}/submissions`, { choice: "B" });
+
+      const reveal = page.locator(".wyr-reveal");
+      await expect(reveal).toBeVisible({ timeout: 30_000 });
+      await expect(page.locator(".wyr-bar span").first()).toBeVisible();
+      await page.waitForTimeout(900);
+      await page.screenshot({
+        path: path.join(SHOT_DIR, "reveal-390.png"),
+        animations: "disabled",
+      });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(1);
+    } finally {
+      await teardown(host, code, players);
+    }
+  });
+
+  test("full match ends on a podium with confetti, smooth under CPU throttle", async ({
+    browser,
+  }) => {
+    test.setTimeout(300_000);
+    const host = await newPlayer(browser, "E2E-P4-FH", "violet", PHONE);
+    const second = await newPlayer(browser, "E2E-P4-F2", "coral", PHONE);
+    const third = await newPlayer(browser, "E2E-P4-F3", "lime", PHONE);
+    const players = [host, second, third];
+    const code = await createRoom(host, "hot-takes", 6);
+
+    try {
+      await joinRoom(second, code);
+      await joinRoom(third, code);
+      await apiPost(host, `/api/rooms/${code}/start`);
+
+      const page = await host.context.newPage();
+      await page.addInitScript(() => {
+        const w = window as unknown as {
+          __frames: number[];
+          __longtasks: number[];
+        };
+        w.__frames = [];
+        w.__longtasks = [];
+        let last = performance.now();
+        const loop = (t: number) => {
+          w.__frames.push(t - last);
+          last = t;
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) w.__longtasks.push(entry.duration);
+        }).observe({ entryTypes: ["longtask"] });
+      });
+      await page.goto(`/room/${code}/play`, { waitUntil: "domcontentloaded" });
+
+      const cdp = await host.context.newCDPSession(page);
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+
+      const matchDeadline = Date.now() + 240_000;
+      let submittedRound = -1;
+      for (;;) {
+        const res = await apiGet(host, `/api/rooms/${code}`);
+        const snap = await res.json();
+        if (snap.room.status === "FINISHED") break;
+        if (Date.now() > matchDeadline) {
+          throw new Error(`match never finished (last ${snap.room.status})`);
+        }
+        if (
+          snap.room.status === "ROUND_SUBMISSION" &&
+          snap.room.currentRound !== submittedRound
+        ) {
+          submittedRound = snap.room.currentRound;
+          await apiPost(host, `/api/rooms/${code}/submissions`, { choice: "A" });
+          await apiPost(second, `/api/rooms/${code}/submissions`, { choice: "A" });
+          await apiPost(third, `/api/rooms/${code}/submissions`, { choice: "B" });
+        }
+        await apiPost(host, `/api/rooms/${code}/tick`);
+        await new Promise((resolve) => setTimeout(resolve, 400));
+      }
+
+      await expect(page.locator(".play-podium")).toBeVisible({ timeout: 30_000 });
+      await expect(page.locator(".play-confetti")).toHaveCount(1);
+      await expect(page.locator(".play-award").first()).toBeVisible();
+      await page.waitForTimeout(600);
+      await page.screenshot({
+        path: path.join(SHOT_DIR, "final-390.png"),
+        animations: "disabled",
+      });
+
+      const perf = await page.evaluate(() => {
+        const w = window as unknown as { __frames: number[]; __longtasks: number[] };
+        const frames = [...w.__frames].sort((a, b) => a - b);
+        const p95 = frames[Math.floor(frames.length * 0.95)] ?? 0;
+        return { p95, longtasks: w.__longtasks.length, samples: frames.length };
+      });
+      expect(perf.samples, "frame probe collected samples").toBeGreaterThan(50);
+      expect(perf.p95, `p95 frame delta under 4x throttle was ${perf.p95}ms`).toBeLessThan(90);
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(1);
     } finally {
       await teardown(host, code, players);
     }
