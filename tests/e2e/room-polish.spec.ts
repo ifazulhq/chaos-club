@@ -134,7 +134,8 @@ test.describe("in-room polish", () => {
       await apiPost(host, `/api/rooms/${code}/start`);
       await page.goto(`/room/${code}/play`, { waitUntil: "domcontentloaded" });
 
-      const countdown = page.locator(".play-countdown-value");
+      // popLayout keeps the exiting digit mounted, so target the first node.
+      const countdown = page.locator(".play-countdown-value").first();
       await expect(countdown).toBeVisible({ timeout: 20_000 });
       await expect(countdown).toHaveText(/^[1-9]$|^GO$/, { timeout: 20_000 });
       await page.screenshot({
