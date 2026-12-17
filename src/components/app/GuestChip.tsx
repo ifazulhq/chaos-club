@@ -29,9 +29,10 @@ export function GuestChip() {
 
   return (
     <Link
-      href="/join"
+      href="/profile"
       className="app-guest-chip"
-      title={`Playing as ${guest.nickname} — update your guest profile`}
+      title={`Playing as ${guest.nickname} — open your profile`}
+      aria-label={`Playing as ${guest.nickname} — open your profile`}
     >
       <Avatar name={guest.nickname} index={avatarIndex(guest.avatar)} size="sm" />
       <span className="app-guest-name">{guest.nickname}</span>

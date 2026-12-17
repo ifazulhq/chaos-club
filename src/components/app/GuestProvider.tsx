@@ -20,6 +20,8 @@ type GuestContextValue = {
   guest: Guest | null;
   loading: boolean;
   save: (input: GuestProfileInput) => Promise<GuestSaveResult>;
+  refresh: () => Promise<void>;
+  signOut: () => Promise<void>;
 };
 
 const GuestContext = createContext<GuestContextValue | null>(null);
@@ -79,7 +81,27 @@ export function GuestProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const value = useMemo(() => ({ guest, loading, save }), [guest, loading, save]);
+  const refresh = useCallback(async () => {
+    try {
+      const response = await fetch("/api/guest", { cache: "no-store" });
+      const data = (await response.json().catch(() => null)) as {
+        guest?: Guest | null;
+      } | null;
+      setGuest(data?.guest ?? null);
+    } catch {
+      setGuest(null);
+    }
+  }, []);
+
+  const signOut = useCallback(async () => {
+    await fetch("/api/guest", { method: "DELETE" }).catch(() => null);
+    setGuest(null);
+  }, []);
+
+  const value = useMemo(
+    () => ({ guest, loading, save, refresh, signOut }),
+    [guest, loading, save, refresh, signOut],
+  );
 
   return <GuestContext.Provider value={value}>{children}</GuestContext.Provider>;
 }
