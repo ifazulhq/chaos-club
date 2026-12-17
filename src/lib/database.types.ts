@@ -39,6 +39,133 @@ export type Database = {
   }
   public: {
     Tables: {
+      accounts: {
+        Row: {
+          created_at: string
+          guest_id: string
+          recovery_lookup: string
+          rotated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          guest_id: string
+          recovery_lookup: string
+          rotated_at?: string
+        }
+        Update: {
+          created_at?: string
+          guest_id?: string
+          recovery_lookup?: string
+          rotated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accounts_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: true
+            referencedRelation: "guest_lifetime_stats"
+            referencedColumns: ["guest_id"]
+          },
+          {
+            foreignKeyName: "accounts_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: true
+            referencedRelation: "guests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crew_members: {
+        Row: {
+          crew_id: string
+          guest_id: string
+          joined_at: string
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          crew_id: string
+          guest_id: string
+          joined_at?: string
+          role?: string
+        }
+        Update: {
+          crew_id?: string
+          guest_id?: string
+          joined_at?: string
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crew_members_crew_id_fkey"
+            columns: ["crew_id"]
+            isOneToOne: false
+            referencedRelation: "crews"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_members_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "guest_lifetime_stats"
+            referencedColumns: ["guest_id"]
+          },
+          {
+            foreignKeyName: "crew_members_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "guests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crews: {
+        Row: {
+          code: string
+          created_at: string
+          emblem: string
+          id: string
+          name: string
+          owner_guest_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          emblem: string
+          id?: string
+          name: string
+          owner_guest_id: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          emblem?: string
+          id?: string
+          name?: string
+          owner_guest_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crews_owner_guest_id_fkey"
+            columns: ["owner_guest_id"]
+            isOneToOne: false
+            referencedRelation: "guest_lifetime_stats"
+            referencedColumns: ["guest_id"]
+          },
+          {
+            foreignKeyName: "crews_owner_guest_id_fkey"
+            columns: ["owner_guest_id"]
+            isOneToOne: false
+            referencedRelation: "guests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_prompts: {
         Row: {
           active: boolean
@@ -149,8 +276,22 @@ export type Database = {
             foreignKeyName: "gtf_guesses_guessed_author_guest_id_fkey"
             columns: ["guessed_author_guest_id"]
             isOneToOne: false
+            referencedRelation: "guest_lifetime_stats"
+            referencedColumns: ["guest_id"]
+          },
+          {
+            foreignKeyName: "gtf_guesses_guessed_author_guest_id_fkey"
+            columns: ["guessed_author_guest_id"]
+            isOneToOne: false
             referencedRelation: "guests"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gtf_guesses_guesser_guest_id_fkey"
+            columns: ["guesser_guest_id"]
+            isOneToOne: false
+            referencedRelation: "guest_lifetime_stats"
+            referencedColumns: ["guest_id"]
           },
           {
             foreignKeyName: "gtf_guesses_guesser_guest_id_fkey"
@@ -292,6 +433,13 @@ export type Database = {
             foreignKeyName: "room_players_guest_id_fkey"
             columns: ["guest_id"]
             isOneToOne: false
+            referencedRelation: "guest_lifetime_stats"
+            referencedColumns: ["guest_id"]
+          },
+          {
+            foreignKeyName: "room_players_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
             referencedRelation: "guests"
             referencedColumns: ["id"]
           },
@@ -309,6 +457,7 @@ export type Database = {
           cancelled_at: string | null
           code: string
           created_at: string
+          crew_id: string | null
           current_round: number
           deadline_at: string | null
           finished_at: string | null
@@ -329,6 +478,7 @@ export type Database = {
           cancelled_at?: string | null
           code: string
           created_at?: string
+          crew_id?: string | null
           current_round?: number
           deadline_at?: string | null
           finished_at?: string | null
@@ -348,6 +498,7 @@ export type Database = {
           cancelled_at?: string | null
           code?: string
           created_at?: string
+          crew_id?: string | null
           current_round?: number
           deadline_at?: string | null
           finished_at?: string | null
@@ -365,11 +516,25 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "rooms_crew_id_fkey"
+            columns: ["crew_id"]
+            isOneToOne: false
+            referencedRelation: "crews"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "rooms_game_slug_fkey"
             columns: ["game_slug"]
             isOneToOne: false
             referencedRelation: "game_rules"
             referencedColumns: ["game_slug"]
+          },
+          {
+            foreignKeyName: "rooms_host_guest_id_fkey"
+            columns: ["host_guest_id"]
+            isOneToOne: false
+            referencedRelation: "guest_lifetime_stats"
+            referencedColumns: ["guest_id"]
           },
           {
             foreignKeyName: "rooms_host_guest_id_fkey"
@@ -407,6 +572,13 @@ export type Database = {
           round_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "round_options_author_guest_id_fkey"
+            columns: ["author_guest_id"]
+            isOneToOne: false
+            referencedRelation: "guest_lifetime_stats"
+            referencedColumns: ["guest_id"]
+          },
           {
             foreignKeyName: "round_options_author_guest_id_fkey"
             columns: ["author_guest_id"]
@@ -450,6 +622,13 @@ export type Database = {
           won?: boolean
         }
         Relationships: [
+          {
+            foreignKeyName: "round_scores_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "guest_lifetime_stats"
+            referencedColumns: ["guest_id"]
+          },
           {
             foreignKeyName: "round_scores_guest_id_fkey"
             columns: ["guest_id"]
@@ -558,6 +737,13 @@ export type Database = {
             foreignKeyName: "submissions_guest_id_fkey"
             columns: ["guest_id"]
             isOneToOne: false
+            referencedRelation: "guest_lifetime_stats"
+            referencedColumns: ["guest_id"]
+          },
+          {
+            foreignKeyName: "submissions_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
             referencedRelation: "guests"
             referencedColumns: ["id"]
           },
@@ -572,13 +758,37 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      guest_lifetime_stats: {
+        Row: {
+          answers: number | null
+          avatar: string | null
+          avg_response_ms: number | null
+          favourite_game: string | null
+          guest_id: string | null
+          last_played_at: string | null
+          matches: number | null
+          nickname: string | null
+          points: number | null
+          round_wins: number | null
+          wins: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       cancel_room: { Args: { p_guest: string; p_room: string }; Returns: Json }
       consume_rate_limit: {
         Args: { p_key: string; p_limit: number; p_window_seconds: number }
         Returns: boolean
+      }
+      create_account: {
+        Args: { p_guest: string; p_lookup: string }
+        Returns: Json
+      }
+      create_crew: {
+        Args: { p_emblem: string; p_name: string; p_owner: string }
+        Returns: Json
       }
       create_room: {
         Args: { p_game: string; p_host: string; p_max_players: number }
@@ -592,6 +802,19 @@ export type Database = {
         Args: { p_room: string; p_round_number: number }
         Returns: undefined
       }
+      disband_crew: { Args: { p_crew: string; p_guest: string }; Returns: Json }
+      find_account_by_key: { Args: { p_lookup: string }; Returns: Json }
+      get_account: { Args: { p_guest: string }; Returns: Json }
+      get_crew: { Args: { p_code: string; p_guest: string }; Returns: Json }
+      get_guest_history: {
+        Args: { p_guest: string; p_limit?: number }
+        Returns: Json
+      }
+      get_leaderboard: {
+        Args: { p_crew_code?: string; p_limit?: number; p_scope?: string }
+        Returns: Json
+      }
+      get_match_recap: { Args: { p_code: string }; Returns: Json }
       get_room_gate: {
         Args: { p_code: string; p_guest: string }
         Returns: Json
@@ -608,9 +831,15 @@ export type Database = {
         Args: { p_guest: string; p_room: string }
         Returns: undefined
       }
+      join_crew: { Args: { p_code: string; p_guest: string }; Returns: Json }
       join_room: { Args: { p_code: string; p_guest: string }; Returns: Json }
+      leave_crew: { Args: { p_crew: string; p_guest: string }; Returns: Json }
       leave_room: { Args: { p_guest: string; p_room: string }; Returns: Json }
       new_room_code: { Args: Record<PropertyKey, never>; Returns: string }
+      rotate_account_key: {
+        Args: { p_guest: string; p_lookup: string }
+        Returns: Json
+      }
       score_round: {
         Args: { p_room: string; p_round: string }
         Returns: undefined
@@ -627,6 +856,10 @@ export type Database = {
           p_option_id: string
           p_room: string
         }
+        Returns: Json
+      }
+      tag_room_crew: {
+        Args: { p_crew: string; p_guest: string; p_room: string }
         Returns: Json
       }
       tick_room: { Args: { p_room: string }; Returns: Json }
