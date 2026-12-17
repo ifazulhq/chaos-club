@@ -50,6 +50,31 @@ const DEFINITIONS: Record<string, ErrorDefinition> = {
     code: "ROOMS_NOT_CONFIGURED",
     message: "Rooms aren't live yet. The game server isn't connected.",
   },
+  ACCOUNTS_NOT_CONFIGURED: {
+    status: 503,
+    code: "ACCOUNTS_NOT_CONFIGURED",
+    message: "Recovery keys aren't switched on yet.",
+  },
+  ACCOUNT_EXISTS: {
+    status: 409,
+    code: "ACCOUNT_EXISTS",
+    message: "This guest already has a recovery key. Rotate it instead.",
+  },
+  ACCOUNT_NOT_FOUND: {
+    status: 404,
+    code: "ACCOUNT_NOT_FOUND",
+    message: "That recovery key doesn't match an account.",
+  },
+  ACCOUNT_REQUIRED: {
+    status: 403,
+    code: "ACCOUNT_REQUIRED",
+    message: "Save a recovery key before doing that.",
+  },
+  INVALID_RECOVERY_KEY: {
+    status: 422,
+    code: "INVALID_RECOVERY_KEY",
+    message: "Recovery keys are 16 letters or numbers.",
+  },
 };
 
 const KEYS_BY_LENGTH = Object.keys(DEFINITIONS).sort((a, b) => b.length - a.length);
