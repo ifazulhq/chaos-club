@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { SITE_URL } from "@/config/site";
+import { GAME_COUNT_WORD } from "@/games/registry";
 
 import "./globals.css";
 
@@ -44,7 +45,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "CHAOS CLUB — Your Friends. Your Rules. Your Chaos.",
     description:
-      "Four social games for your group chat. Create a room, send the code and find out who actually deserves bragging rights.",
+      `${GAME_COUNT_WORD} social games for your group chat. Create a room, send the code and find out who actually deserves bragging rights.`,
     siteName: "CHAOS CLUB",
     type: "website",
     locale: "en_US",
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "CHAOS CLUB — Your Friends. Your Rules. Your Chaos.",
     description:
-      "Four social games for your group chat. Create a room, send the code and let the chaos begin.",
+      `${GAME_COUNT_WORD} social games for your group chat. Create a room, send the code and let the chaos begin.`,
   },
 };
 

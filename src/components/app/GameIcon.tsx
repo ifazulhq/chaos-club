@@ -1,25 +1,18 @@
-import { EyeOff, Sparkles, Timer, Vote } from "lucide-react";
+import { Vote } from "lucide-react";
 
-import type { GameArt as GameArtKey, GameTone } from "@/config/games";
+import { getGameByArt, type GameArt, type GameTone } from "@/games/registry";
 import { cn } from "@/lib/utils";
-
-const ICONS = {
-  wyr: Vote,
-  mlt: Sparkles,
-  gtf: EyeOff,
-  trivia: Timer,
-} as const;
 
 export function GameIcon({
   art,
   tone,
   className,
 }: {
-  art: GameArtKey;
+  art: GameArt;
   tone: GameTone;
   className?: string;
 }) {
-  const Icon = ICONS[art];
+  const Icon = getGameByArt(art)?.icon ?? Vote;
 
   return (
     <span className={cn("app-game-icon", className)} data-tone={tone} aria-hidden="true">

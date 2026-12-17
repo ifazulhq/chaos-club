@@ -7,10 +7,6 @@ import { useEffect, useRef, useState } from "react";
 
 import { FormNotice } from "@/components/app/FormNotice";
 import { GameIcon } from "@/components/app/GameIcon";
-import { GuessTheFriendReveal, GuessTheFriendRound } from "@/components/play/GuessTheFriendRound";
-import { MostLikelyToReveal, MostLikelyToRound } from "@/components/play/MostLikelyToRound";
-import { TriviaReveal, TriviaRound } from "@/components/play/TriviaRound";
-import { WouldYouRatherReveal, WouldYouRatherRound } from "@/components/play/WouldYouRatherRound";
 import {
   ClosedPlay,
   FinalStandings,
@@ -25,18 +21,18 @@ import {
   useNow,
   useRoomSync,
 } from "@/components/play/sync";
-import { GAMES, getGame } from "@/config/games";
+import { GAMES, getGame, type Game } from "@/games/registry";
 import type { RoomSnapshot, RoomStatus } from "@/lib/rooms/types";
 import { cn } from "@/lib/utils";
 
-function timerLabel(status: RoomStatus, gameSlug: string) {
+function timerLabel(status: RoomStatus, game: Game) {
   switch (status) {
     case "STARTING":
       return "Match starts in";
     case "ROUND_SUBMISSION":
       return "Answers close in";
     case "ROUND_REVEAL":
-      return gameSlug === "guess-the-friend" ? "Guesses close in" : "Reveal ends in";
+      return game.phases.revealLabel;
     case "ROUND_SCORING":
       return "Next round in";
     case "IN_PROGRESS":
@@ -46,14 +42,14 @@ function timerLabel(status: RoomStatus, gameSlug: string) {
   }
 }
 
-function stageTitle(status: RoomStatus, gameSlug: string) {
+function stageTitle(status: RoomStatus, game: Game) {
   switch (status) {
     case "STARTING":
       return "Get ready.";
     case "ROUND_SUBMISSION":
-      return gameSlug === "guess-the-friend" ? "Write it down." : "Lock it in.";
+      return game.phases.submissionTitle;
     case "ROUND_REVEAL":
-      return gameSlug === "guess-the-friend" ? "Who said it?" : "The reveal.";
+      return game.phases.revealTitle;
     case "ROUND_SCORING":
       return "Round results.";
     case "IN_PROGRESS":
@@ -87,7 +83,7 @@ export function PlayRoom({ initialSnapshot }: { initialSnapshot: RoomSnapshot })
   const remaining = remainingMs(room.deadlineAt, now, clockOffset);
   const countdown = remaining !== null ? formatClock(remaining) : null;
   const urgent = remaining !== null && remaining <= 5000;
-  const label = timerLabel(room.status, room.gameSlug);
+  const label = timerLabel(room.status, game);
   const youPlayer = snapshot.players.find((player) => player.guestId === snapshot.you.guestId);
   const displayRound = Math.max(room.currentRound, 1);
 
@@ -165,66 +161,26 @@ export function PlayRoom({ initialSnapshot }: { initialSnapshot: RoomSnapshot })
   }
 
   function revealView(phase: "reveal" | "scoring") {
-    switch (room.gameSlug) {
-      case "would-you-rather":
-        return <WouldYouRatherReveal snapshot={snapshot} phase={phase} />;
-      case "most-likely-to":
-        return <MostLikelyToReveal snapshot={snapshot} phase={phase} />;
-      case "guess-the-friend":
-        return (
-          <GuessTheFriendReveal
-            snapshot={snapshot}
-            phase={phase}
-            onGuess={(optionId, authorGuestId) =>
-              post("guesses", { optionId, authorGuestId })
-            }
-          />
-        );
-      case "rapid-fire-trivia":
-        return <TriviaReveal snapshot={snapshot} phase={phase} />;
-      default:
-        return null;
-    }
+    const Reveal = game.components.Reveal;
+    return (
+      <Reveal
+        snapshot={snapshot}
+        phase={phase}
+        onGuess={(optionId, authorGuestId) => post("guesses", { optionId, authorGuestId })}
+      />
+    );
   }
 
   function answerView() {
     const key = `${room.gameSlug}-${room.currentRound}`;
-    switch (room.gameSlug) {
-      case "would-you-rather":
-        return (
-          <WouldYouRatherRound
-            key={key}
-            snapshot={snapshot}
-            onAnswer={(payload) => post("submissions", payload)}
-          />
-        );
-      case "most-likely-to":
-        return (
-          <MostLikelyToRound
-            key={key}
-            snapshot={snapshot}
-            onAnswer={(payload) => post("submissions", payload)}
-          />
-        );
-      case "guess-the-friend":
-        return (
-          <GuessTheFriendRound
-            key={key}
-            snapshot={snapshot}
-            onAnswer={(payload) => post("submissions", payload)}
-          />
-        );
-      case "rapid-fire-trivia":
-        return (
-          <TriviaRound
-            key={key}
-            snapshot={snapshot}
-            onAnswer={(payload) => post("submissions", payload)}
-          />
-        );
-      default:
-        return null;
-    }
+    const Prompt = game.components.Prompt;
+    return (
+      <Prompt
+        key={key}
+        snapshot={snapshot}
+        onAnswer={(payload) => post("submissions", payload)}
+      />
+    );
   }
 
   const showStageChrome =
@@ -291,7 +247,7 @@ export function PlayRoom({ initialSnapshot }: { initialSnapshot: RoomSnapshot })
               {game.name.toUpperCase()} · ROUND {displayRound} OF {room.totalRounds}
               {room.status === "FINISHED" && " · COMPLETE"}
             </p>
-            <h1 className="play-title">{stageTitle(room.status, room.gameSlug)}</h1>
+            <h1 className="play-title">{stageTitle(room.status, game)}</h1>
           </div>
         </div>
 

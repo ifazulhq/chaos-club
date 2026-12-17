@@ -18,6 +18,15 @@ export function wouldYouRatherPrompt(round: RoomSnapshot["round"]) {
   return optionA && optionB ? { optionA, optionB } : null;
 }
 
+export function hotTakesPrompt(round: RoomSnapshot["round"]) {
+  const payload = roundPayload(round);
+  if (!payload) return null;
+  const prompt = asString(payload.prompt);
+  const optionA = asString(payload.optionA);
+  const optionB = asString(payload.optionB);
+  return prompt && optionA && optionB ? { prompt, optionA, optionB } : null;
+}
+
 export function mostLikelyPrompt(round: RoomSnapshot["round"]) {
   const payload = roundPayload(round);
   const prompt = payload ? asString(payload.prompt) : null;

@@ -3,11 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PageHero } from "@/components/app/PageHero";
+import { GAMES, GAME_COUNT_WORD } from "@/games/registry";
 
 export const metadata: Metadata = {
   title: "How to play",
-  description:
-    "Create a room, share the code and play four social party games. Guest-friendly, server-timed and built for phones.",
+  description: `Create a room, share the code and play ${GAME_COUNT_WORD.toLowerCase()} social party games. Guest-friendly, server-timed and built for phones.`,
 };
 
 const STEPS = [
@@ -28,40 +28,11 @@ const STEPS = [
   },
 ] as const;
 
-const SCORING = [
-  {
-    game: "Would You Rather",
-    points: [
-      { label: "Lock a vote", value: "+50" },
-      { label: "Predict the majority", value: "+100" },
-    ],
-    note: "A tied majority pays no prediction bonus.",
-  },
-  {
-    game: "Most Likely To",
-    points: [
-      { label: "Most votes in the round", value: "+100" },
-      { label: "Vote for a round leader", value: "+25" },
-    ],
-    note: "Self-votes are rejected. Ties share the leader points.",
-  },
-  {
-    game: "Guess the Friend",
-    points: [
-      { label: "Correct author guess", value: "+150" },
-      { label: "Someone guesses your answer", value: "+25" },
-    ],
-    note: "Authorship and answer order stay hidden until the reveal.",
-  },
-  {
-    game: "Rapid Fire Trivia",
-    points: [
-      { label: "Correct answer", value: "+100" },
-      { label: "Speed bonus", value: "up to +50" },
-    ],
-    note: "Answers are checked against the server-side question bank.",
-  },
-] as const;
+const SCORING = GAMES.map((game) => ({
+  game: game.name,
+  points: game.scoring.points,
+  note: game.scoring.note,
+}));
 
 const FAIR_PLAY = [
   {

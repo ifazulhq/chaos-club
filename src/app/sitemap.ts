@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { GAMES } from "@/config/games";
+import { GAMES } from "@/games/registry";
 import { SITE_URL } from "@/config/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -7,7 +7,7 @@ import { useState } from "react";
 
 import { FormNotice } from "@/components/app/FormNotice";
 import { GameIcon } from "@/components/app/GameIcon";
-import { getGame } from "@/config/games";
+import { getGame } from "@/games/registry";
 import type { RoomGate } from "@/lib/rooms/types";
 
 type GateState = {

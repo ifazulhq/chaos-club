@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { GameIcon } from "@/components/app/GameIcon";
-import { GAMES, getGame } from "@/config/games";
+import { GAMES, getGame } from "@/games/registry";
 
 type GamePageProps = {
   params: Promise<{ slug: string }>;

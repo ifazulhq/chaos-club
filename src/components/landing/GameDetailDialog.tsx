@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 import { GameArt } from "@/components/landing/GameArt";
-import type { Game } from "@/config/games";
+import type { Game } from "@/games/registry";
 
 type GameDetailDialogProps = {
   game: Game | null;

@@ -8,7 +8,7 @@ import { TiltCard } from "@/components/animations/TiltCard";
 import { GameArt } from "@/components/landing/GameArt";
 import { GameDetailDialog } from "@/components/landing/GameDetailDialog";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { GAMES, type Game } from "@/config/games";
+import { GAMES, GAME_COUNT_PADDED, GAME_COUNT_WORD, type Game } from "@/games/registry";
 
 export function GameShowcase() {
   const [selected, setSelected] = useState<Game | null>(null);
@@ -24,7 +24,7 @@ export function GameShowcase() {
               eyebrow="01 — The games"
               title={
                 <>
-                  Four ways to
+                  {GAME_COUNT_WORD} ways to
                   <br />
                   expose your <span className="text-primary">friends.</span>
                 </>
@@ -35,7 +35,7 @@ export function GameShowcase() {
 
           <Reveal delay={0.1} className="hidden sm:block">
             <div className="games-stat">
-              <span className="games-stat-value">04</span>
+              <span className="games-stat-value">{GAME_COUNT_PADDED}</span>
               <span className="games-stat-label">
                 games at launch
                 <br />

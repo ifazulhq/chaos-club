@@ -10,6 +10,7 @@ import { FloatingElements } from "@/components/landing/FloatingElements";
 import { FlowField } from "@/components/landing/FlowField";
 import { ScrollIndicator } from "@/components/landing/ScrollIndicator";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { GAME_COUNT_WORD } from "@/games/registry";
 import { CHAOS_EASE } from "@/lib/motion";
 
 const headlineContainer = {
@@ -61,7 +62,7 @@ export function HeroSection() {
       <div className="container-page relative z-10 flex min-h-svh flex-col justify-center pb-20 pt-28 sm:pb-16 sm:pt-32">
         <div className="hero-badge">
           <span className="live-dot" aria-hidden="true" />
-          <span>Four games. One group chat.</span>
+          <span>{GAME_COUNT_WORD} games. One group chat.</span>
         </div>
 
         <motion.h1
