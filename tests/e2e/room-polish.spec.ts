@@ -245,6 +245,41 @@ test.describe("in-room polish", () => {
     }
   });
 
+  test("emotes broadcast between players", async ({ browser }) => {
+    const host = await newPlayer(browser, "E2E-P4-EH", "violet", PHONE);
+    const second = await newPlayer(browser, "E2E-P4-E2", "coral", PHONE);
+    const third = await newPlayer(browser, "E2E-P4-E3", "lime", PHONE);
+    const players = [host, second, third];
+    const code = await createRoom(host, "hot-takes", 6);
+
+    try {
+      await joinRoom(second, code);
+      await joinRoom(third, code);
+      await apiPost(host, `/api/rooms/${code}/start`);
+      await waitForStatus(host, code, "ROUND_SUBMISSION");
+
+      const hostPage = await host.context.newPage();
+      const peerPage = await second.context.newPage();
+      await hostPage.goto(`/room/${code}/play`, { waitUntil: "domcontentloaded" });
+      await peerPage.goto(`/room/${code}/play`, { waitUntil: "domcontentloaded" });
+      await expect(hostPage.locator(".play-emote-bar")).toBeVisible({ timeout: 20_000 });
+      await expect(peerPage.locator(".play-emote-bar")).toBeVisible({ timeout: 20_000 });
+      await expect(hostPage.getByRole("button", { name: "React: Fire" })).toBeEnabled();
+      await expect(peerPage.getByRole("button", { name: "React: Fire" })).toBeEnabled();
+
+      await hostPage.getByRole("button", { name: "React: Fire" }).click();
+      await expect(hostPage.locator(".play-emote-float")).toHaveCount(1);
+      await expect(peerPage.locator(".play-emote-float")).toHaveCount(1, { timeout: 15_000 });
+      await expect(peerPage.locator(".play-emote-name")).toHaveText("E2E-P4-EH");
+      await peerPage.screenshot({
+        path: path.join(SHOT_DIR, "emote-390.png"),
+        animations: "disabled",
+      });
+    } finally {
+      await teardown(host, code, players);
+    }
+  });
+
   test("full match ends on a podium with confetti, smooth under CPU throttle", async ({
     browser,
   }) => {

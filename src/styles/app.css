@@ -3724,3 +3724,68 @@
   text-transform: uppercase;
   color: var(--app-muted);
 }
+
+.play-emote-bar {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1.1rem 0 0.4rem;
+}
+
+.play-emote-btn {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid var(--app-line);
+  border-radius: 999px;
+  background: var(--app-panel-2);
+  color: var(--app-muted);
+  transition:
+    color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    transform var(--dur-fast) ease;
+}
+
+.play-emote-btn:hover {
+  color: var(--app-accent);
+  border-color: color-mix(in srgb, var(--app-accent) 50%, var(--app-line));
+  transform: translateY(-2px);
+}
+
+.play-emote-btn:active {
+  transform: scale(0.92);
+}
+
+.play-emote-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}
+
+.play-emote-layer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 6rem;
+  height: 0;
+  pointer-events: none;
+  z-index: 55;
+}
+
+.play-emote-float {
+  position: absolute;
+  bottom: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  color: var(--app-accent);
+  filter: drop-shadow(0 0 0.8rem color-mix(in srgb, var(--app-accent) 45%, transparent));
+}
+
+.play-emote-name {
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+}

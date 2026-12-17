@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { FormNotice } from "@/components/app/FormNotice";
 import { GameIcon } from "@/components/app/GameIcon";
+import { EmoteBar, EmoteLayer, type EmoteId } from "@/components/play/Emotes";
 import {
   ClosedPlay,
   FinalStandings,
@@ -25,6 +26,7 @@ import {
 import { TimerRing } from "@/components/play/TimerRing";
 import { usePlayCues } from "@/components/play/usePlayCues";
 import { GAMES, getGame, type Game } from "@/games/registry";
+import { useEmotes } from "@/hooks/useEmotes";
 import type { RoomSnapshot, RoomStatus } from "@/lib/rooms/types";
 import { cn } from "@/lib/utils";
 
@@ -92,6 +94,9 @@ export function PlayRoom({ initialSnapshot }: { initialSnapshot: RoomSnapshot })
   const displayRound = Math.max(room.currentRound, 1);
 
   usePlayCues(snapshot, remaining);
+
+  const { emotes, send, ready } = useEmotes(room.code, snapshot.you.guestId);
+  const youNickname = youPlayer?.nickname ?? "You";
 
   useEffect(() => {
     if (!active || remaining !== 0) return;
@@ -194,6 +199,7 @@ export function PlayRoom({ initialSnapshot }: { initialSnapshot: RoomSnapshot })
 
   return (
     <div className="app-page play-page">
+      <EmoteLayer emotes={emotes} />
       <div className="room-top">
         <Link href="/games" className="app-back">
           <ArrowLeft aria-hidden="true" className="size-4" />
@@ -341,6 +347,8 @@ export function PlayRoom({ initialSnapshot }: { initialSnapshot: RoomSnapshot })
           </div>
         )}
       </main>
+
+      {active && <EmoteBar ready={ready} onSend={(id: EmoteId) => void send(id, youNickname)} />}
     </div>
   );
 }
