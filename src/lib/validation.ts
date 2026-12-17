@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { AVATAR_IDS } from "@/config/avatars";
-import { GAME_SLUGS, getGame } from "@/config/games";
+import { GAME_SLUGS, getGame, requireGame } from "@/games/registry";
 import type { GameSlug } from "@/lib/rooms/types";
 
 const nickname = z
@@ -48,38 +48,13 @@ export const joinRoomSchema = z.object({
   avatar,
 });
 
-const wyrSubmissionSchema = z.object({
-  choice: z.enum(["A", "B"]),
-});
-
-const mltSubmissionSchema = z.object({
-  targetGuestId: z.uuid(),
-});
-
-const gtfSubmissionSchema = z.object({
-  text: z.string().trim().min(1, "Write an answer first.").max(180, "Keep answers under 180 characters."),
-});
-
-const triviaSubmissionSchema = z.object({
-  choiceIndex: z.number().int().min(0).max(3),
-});
-
 export const guessSchema = z.object({
   optionId: z.uuid(),
   authorGuestId: z.uuid(),
 });
 
 export function submissionSchemaFor(game: GameSlug) {
-  switch (game) {
-    case "would-you-rather":
-      return wyrSubmissionSchema;
-    case "most-likely-to":
-      return mltSubmissionSchema;
-    case "guess-the-friend":
-      return gtfSubmissionSchema;
-    case "rapid-fire-trivia":
-      return triviaSubmissionSchema;
-  }
+  return requireGame(game).submissionSchema;
 }
 
 export type ProfileInput = z.infer<typeof profileSchema>;

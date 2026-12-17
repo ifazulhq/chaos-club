@@ -10,7 +10,7 @@ import { FormNotice } from "@/components/app/FormNotice";
 import { GameIcon } from "@/components/app/GameIcon";
 import { useGuest } from "@/components/app/GuestProvider";
 import { IdentityFields } from "@/components/app/IdentityFields";
-import { GAMES, getGame } from "@/config/games";
+import { GAMES, getGame } from "@/games/registry";
 import { cn } from "@/lib/utils";
 import { createRoomSchema, type CreateRoomInput } from "@/lib/validation";
 

@@ -1295,6 +1295,54 @@ html[data-theme="light"] body:has(.landing) {
   color: var(--color-muted);
 }
 
+/* Hot Takes art (reuses the WYR split board) */
+
+.art--hottakes .wyr-side--a {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.art--hottakes .wyr-side--a .wyr-key {
+  background: var(--accent);
+}
+
+.art--hottakes .wyr-side--a .wyr-bar {
+  color: var(--accent);
+}
+
+.art--hottakes .wyr-side--b {
+  border-color: rgba(244, 241, 250, 0.16);
+  background: rgba(244, 241, 250, 0.04);
+}
+
+.art--hottakes .wyr-side--b .wyr-key {
+  background: rgba(244, 241, 250, 0.16);
+  color: var(--color-paper);
+}
+
+.art--hottakes .wyr-side--b .wyr-bar {
+  color: var(--color-muted);
+}
+
+/* Superlatives art (reuses the MLT stage) */
+
+.art--superlatives .mlt-ring {
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+.art--superlatives .mlt-ring--1 {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.art--superlatives .mlt-avatar {
+  background: linear-gradient(140deg, var(--accent), var(--color-secondary));
+  box-shadow: 0 0 2rem color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.art--superlatives .mlt-caption {
+  color: var(--accent);
+}
+
 /* Trivia art */
 
 .art--trivia {

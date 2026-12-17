@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { BrandMark } from "@/components/ui/BrandMark";
 import { SOCIAL_LINKS } from "@/config/site";
+import { GAME_COUNT_WORD } from "@/games/registry";
 
 export function Footer() {
   return (
@@ -11,7 +12,7 @@ export function Footer() {
           <div className="footer-brand">
             <BrandMark />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted">
-              The group chat, weaponised. Four social games, one room code and
+              The group chat, weaponised. {GAME_COUNT_WORD} social games, one room code and
               absolutely no chill.
             </p>
             <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-[0.7rem] tracking-wide text-muted">

@@ -2411,6 +2411,13 @@
   color: var(--app-accent);
 }
 
+.play-question--statement {
+  font-size: clamp(1.4rem, 3.2vw, 2.1rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.16;
+}
+
 .play-copy {
   margin-top: 0.6rem;
   max-width: 38rem;

@@ -21,6 +21,7 @@ import { TrailBurst, type BurstItem } from "@/components/arcade/TrailBurst";
 import { ScrollIndicator } from "@/components/landing/ScrollIndicator";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { GAMING_TRAIL_IMAGES } from "@/config/gaming-trail";
+import { GAME_COUNT_WORD } from "@/games/registry";
 import { useTrailEnvironment } from "@/hooks/useTrailEnvironment";
 import { CHAOS_EASE } from "@/lib/motion";
 import {
@@ -755,7 +756,7 @@ export function ArcadeHeroSection() {
                     : "arcade-status-phrase arcade-status-phrase--steady"
                 }
               >
-                Four games. One group chat.
+                {GAME_COUNT_WORD} games. One group chat.
               </p>
 
               <motion.h1

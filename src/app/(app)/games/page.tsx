@@ -5,12 +5,12 @@ import Link from "next/link";
 import { Reveal } from "@/components/animations/Reveal";
 import { GameIcon } from "@/components/app/GameIcon";
 import { PageHero } from "@/components/app/PageHero";
-import { GAMES } from "@/config/games";
+import { GAMES, GAME_COUNT_WORD } from "@/games/registry";
 
 export const metadata: Metadata = {
   title: "Games",
   description:
-    "Four social party games for your group chat: Would You Rather, Most Likely To, Guess the Friend and Rapid Fire Trivia.",
+    "Six social party games for your group chat: Would You Rather, Most Likely To, Guess the Friend, Rapid Fire Trivia, Hot Takes and Superlatives.",
 };
 
 export default function GamesPage() {
@@ -20,7 +20,7 @@ export default function GamesPage() {
         eyebrow="THE LINEUP"
         title={
           <>
-            Four ways to expose
+            {GAME_COUNT_WORD} ways to expose
             <br />
             <span className="app-accent">your friends.</span>
           </>
@@ -38,7 +38,7 @@ export default function GamesPage() {
 
       <section className="app-section" aria-labelledby="game-list-title">
         <div className="app-section-head">
-          <p className="app-eyebrow">ALL FOUR GAMES</p>
+          <p className="app-eyebrow">ALL {GAME_COUNT_WORD.toUpperCase()} GAMES</p>
           <h2 id="game-list-title" className="app-section-title">
             Pick the damage.
           </h2>
@@ -81,7 +81,7 @@ export default function GamesPage() {
           <p className="app-eyebrow">READY WHEN YOU ARE</p>
           <h2 className="app-cta-title">Open a room. Send the code.</h2>
           <p className="app-lede">
-            No downloads, no accounts. Four games, one group chat and a server that keeps score.
+            No downloads, no accounts. {GAME_COUNT_WORD} games, one group chat and a server that keeps score.
           </p>
         </div>
         <div className="app-page-actions">

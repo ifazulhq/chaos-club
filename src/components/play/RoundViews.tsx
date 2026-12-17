@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { Avatar } from "@/components/ui/Avatar";
 import { avatarIndex } from "@/config/avatars";
-import type { Game } from "@/config/games";
+import type { Game } from "@/games/registry";
 import { cn } from "@/lib/utils";
 import type { RoomSnapshot } from "@/lib/rooms/types";
 

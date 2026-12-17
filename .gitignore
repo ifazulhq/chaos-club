@@ -42,6 +42,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local database backups (contain live data, never commit)
+/supabase/backups/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

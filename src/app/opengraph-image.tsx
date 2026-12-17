@@ -1,18 +1,11 @@
 import { ImageResponse } from "next/og";
 
-import { GAMES } from "@/config/games";
+import { GAMES } from "@/games/registry";
 import { SITE_TAGLINE, SITE_URL } from "@/config/site";
 
 export const alt = `CHAOS CLUB — ${SITE_TAGLINE}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-
-const GAME_ACCENTS: Record<string, string> = {
-  wyr: "#ff5fa2",
-  mlt: "#ffb020",
-  gtf: "#9270ff",
-  trivia: "#35e0e0",
-};
 
 export default function OpengraphImage() {
   const host = new URL(SITE_URL).host;
@@ -66,15 +59,15 @@ export default function OpengraphImage() {
         </div>
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", gap: 14 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10, maxWidth: 760 }}>
             {GAMES.map((game) => (
               <div
                 key={game.slug}
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: 10,
-                  padding: "12px 20px",
+                  gap: 8,
+                  padding: "9px 15px",
                   borderRadius: 9999,
                   border: "1px solid rgba(244,242,236,0.18)",
                   backgroundColor: "rgba(244,242,236,0.06)",
@@ -82,13 +75,13 @@ export default function OpengraphImage() {
               >
                 <div
                   style={{
-                    width: 10,
-                    height: 10,
+                    width: 9,
+                    height: 9,
                     borderRadius: 9999,
-                    backgroundColor: GAME_ACCENTS[game.art],
+                    backgroundColor: game.accentHex,
                   }}
                 />
-                <div style={{ fontSize: 22 }}>{game.shortName}</div>
+                <div style={{ fontSize: 19 }}>{game.shortName}</div>
               </div>
             ))}
           </div>

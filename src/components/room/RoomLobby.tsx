@@ -20,7 +20,7 @@ import { FormNotice } from "@/components/app/FormNotice";
 import { GameIcon } from "@/components/app/GameIcon";
 import { Avatar } from "@/components/ui/Avatar";
 import { avatarIndex } from "@/config/avatars";
-import { GAMES, getGame } from "@/config/games";
+import { GAMES, getGame } from "@/games/registry";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import type { RoomSnapshot, RoomStatus } from "@/lib/rooms/types";
 import { cn } from "@/lib/utils";

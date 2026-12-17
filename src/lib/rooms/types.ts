@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { AVATAR_IDS } from "@/config/avatars";
-import { GAME_SLUGS } from "@/config/games";
+import { GAME_SLUGS } from "@/games/registry";
 
 export const roomStatusSchema = z.enum([
   "WAITING",
@@ -123,7 +123,7 @@ export const roomGateSchema = z.object({
 });
 
 export type RoomStatus = z.infer<typeof roomStatusSchema>;
-export type { GameSlug } from "@/config/games";
+export type { GameSlug } from "@/games/registry";
 export type RoomPlayer = z.infer<typeof roomPlayerSchema>;
 export type RoomSnapshot = z.infer<typeof roomSnapshotSchema>;
 export type RoomGate = z.infer<typeof roomGateSchema>;
