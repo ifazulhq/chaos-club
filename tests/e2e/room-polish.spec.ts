@@ -398,4 +398,74 @@ test.describe("in-room polish", () => {
       await teardown(host, code, players);
     }
   });
+
+  test("polish layout holds across six widths", async ({ browser }) => {
+    test.setTimeout(300_000);
+    const host = await newPlayer(browser, "E2E-P4-WH", "violet", { width: 1024, height: 768 });
+    const second = await newPlayer(browser, "E2E-P4-W2", "coral", { width: 1024, height: 768 });
+    const third = await newPlayer(browser, "E2E-P4-W3", "lime", { width: 1024, height: 768 });
+    const players = [host, second, third];
+    const code = await createRoom(host, "hot-takes", 6);
+    const widths = [360, 390, 430, 768, 1024, 1440];
+
+    try {
+      await joinRoom(second, code);
+      await joinRoom(third, code);
+      await apiPost(host, `/api/rooms/${code}/start`);
+
+      const page = await host.context.newPage();
+      await page.goto(`/room/${code}/play`, { waitUntil: "domcontentloaded" });
+      await waitForStatus(host, code, "ROUND_SUBMISSION");
+      await apiPost(host, `/api/rooms/${code}/submissions`, { choice: "A" });
+      await apiPost(second, `/api/rooms/${code}/submissions`, { choice: "A" });
+      await apiPost(third, `/api/rooms/${code}/submissions`, { choice: "B" });
+      await waitForStatus(host, code, "ROUND_REVEAL");
+      await expect(page.locator(".wyr-reveal")).toBeVisible({ timeout: 20_000 });
+
+      const overflowAt = () =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.waitForTimeout(350);
+        expect(await overflowAt(), `no horizontal overflow at ${width}px`).toBeLessThanOrEqual(1);
+        await page.screenshot({
+          path: path.join(SHOT_DIR, `reveal-${width}.png`),
+          animations: "disabled",
+        });
+      }
+
+      const matchDeadline = Date.now() + 200_000;
+      let submittedRound = -1;
+      for (;;) {
+        const res = await apiGet(host, `/api/rooms/${code}`);
+        const snap = await res.json();
+        if (snap.room.status === "FINISHED") break;
+        if (Date.now() > matchDeadline) throw new Error(`match never finished (${snap.room.status})`);
+        if (snap.room.status === "ROUND_SUBMISSION" && snap.room.currentRound !== submittedRound) {
+          submittedRound = snap.room.currentRound;
+          await apiPost(host, `/api/rooms/${code}/submissions`, { choice: "A" });
+          await apiPost(second, `/api/rooms/${code}/submissions`, { choice: "A" });
+          await apiPost(third, `/api/rooms/${code}/submissions`, { choice: "B" });
+        }
+        await apiPost(host, `/api/rooms/${code}/tick`);
+        await new Promise((resolve) => setTimeout(resolve, 400));
+      }
+
+      await expect(page.locator(".play-podium")).toBeVisible({ timeout: 30_000 });
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.waitForTimeout(350);
+        expect(await overflowAt(), `no horizontal overflow at ${width}px`).toBeLessThanOrEqual(1);
+        await page.screenshot({
+          path: path.join(SHOT_DIR, `final-${width}.png`),
+          animations: "disabled",
+        });
+      }
+    } finally {
+      await teardown(host, code, players);
+    }
+  });
 });
