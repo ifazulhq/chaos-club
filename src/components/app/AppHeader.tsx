@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { GuestChip } from "@/components/app/GuestChip";
+import { SoundToggle } from "@/components/app/SoundToggle";
 import { ThemeToggle } from "@/components/app/ThemeToggle";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { cn } from "@/lib/utils";
@@ -41,6 +42,7 @@ export function AppHeader() {
 
         <div className="app-header-actions">
           <GuestChip />
+          <SoundToggle />
           <ThemeToggle />
           <Link href="/join" className="app-header-link">
             Join

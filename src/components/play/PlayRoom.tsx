@@ -23,6 +23,7 @@ import {
   useRoomSync,
 } from "@/components/play/sync";
 import { TimerRing } from "@/components/play/TimerRing";
+import { usePlayCues } from "@/components/play/usePlayCues";
 import { GAMES, getGame, type Game } from "@/games/registry";
 import type { RoomSnapshot, RoomStatus } from "@/lib/rooms/types";
 import { cn } from "@/lib/utils";
@@ -89,6 +90,8 @@ export function PlayRoom({ initialSnapshot }: { initialSnapshot: RoomSnapshot })
   const phaseTotal = phaseDurationMs(room.status, snapshot.rules);
   const youPlayer = snapshot.players.find((player) => player.guestId === snapshot.you.guestId);
   const displayRound = Math.max(room.currentRound, 1);
+
+  usePlayCues(snapshot, remaining);
 
   useEffect(() => {
     if (!active || remaining !== 0) return;

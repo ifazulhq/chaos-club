@@ -181,6 +181,15 @@ test.describe("in-room polish", () => {
       await apiPost(host, `/api/rooms/${code}/start`);
 
       const page = await host.context.newPage();
+      await page.addInitScript(() => {
+        const w = window as unknown as { __vibes: number[][] };
+        w.__vibes = [];
+        localStorage.setItem("chaos-sound", "on");
+        navigator.vibrate = ((pattern: unknown) => {
+          w.__vibes.push(Array.isArray(pattern) ? pattern : [pattern as number]);
+          return true;
+        }) as typeof navigator.vibrate;
+      });
       await page.goto(`/room/${code}/play`, { waitUntil: "domcontentloaded" });
       await waitForStatus(host, code, "ROUND_SUBMISSION");
 
@@ -200,8 +209,39 @@ test.describe("in-room polish", () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(overflow).toBeLessThanOrEqual(1);
+      const vibes = await page.evaluate(
+        () => (window as unknown as { __vibes: number[][] }).__vibes.length,
+      );
+      expect(vibes, "haptics fire on submit/reveal when enabled").toBeGreaterThan(0);
     } finally {
       await teardown(host, code, players);
+    }
+  });
+
+  test("sound is muted by default and the toggle persists", async ({ browser }) => {
+    const player = await newPlayer(browser, "E2E-P4-SND", "sky", PHONE);
+    try {
+      const page = await player.context.newPage();
+      await page.goto("/games", { waitUntil: "domcontentloaded" });
+      const toggle = page.getByRole("button", { name: /sound and haptics/i });
+      await expect(toggle).toHaveAttribute("aria-pressed", "false");
+      expect(
+        await page.evaluate(() => localStorage.getItem("chaos-sound")),
+        "no stored preference means muted",
+      ).toBeNull();
+
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-pressed", "true");
+      expect(await page.evaluate(() => localStorage.getItem("chaos-sound"))).toBe("on");
+
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-pressed", "false");
+      expect(await page.evaluate(() => localStorage.getItem("chaos-sound"))).toBe("off");
+    } finally {
+      await player.context.close().catch(() => {});
     }
   });
 
