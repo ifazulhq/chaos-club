@@ -4,6 +4,7 @@ import { Crown, Trophy } from "lucide-react";
 import Link from "next/link";
 
 import { Avatar } from "@/components/ui/Avatar";
+import { StartCountdown } from "@/components/play/StartCountdown";
 import { avatarIndex } from "@/config/avatars";
 import type { Game } from "@/games/registry";
 import { cn } from "@/lib/utils";
@@ -12,16 +13,19 @@ import type { RoomSnapshot } from "@/lib/rooms/types";
 export function MatchCountdown({
   game,
   snapshot,
-  countdown,
+  remaining,
 }: {
   game: Game;
   snapshot: RoomSnapshot;
-  countdown: string | null;
+  remaining: number | null;
 }) {
   return (
     <div className="play-card play-card--center">
       <p className="app-eyebrow">MATCH STARTING</p>
-      <p className="play-big-clock">{countdown ?? "0:03"}</p>
+      <StartCountdown
+        remaining={remaining}
+        totalSeconds={snapshot.rules.countdownSeconds}
+      />
       <h2 className="play-question">{game.name} is about to begin.</h2>
       <p className="play-copy">
         {snapshot.players.length} players locked in. The first prompt drops automatically.

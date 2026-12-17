@@ -1,0 +1,171 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+
+import { expect, test, type Browser, type BrowserContext } from "@playwright/test";
+
+const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
+const SHOT_DIR = path.join(process.cwd(), "docs", "screenshots", "phase-4");
+
+function bypassSecret(): string | undefined {
+  if (process.env.VERCEL_AUTOMATION_BYPASS_SECRET) {
+    return process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  }
+  const envFile = path.join(process.cwd(), ".env.local");
+  if (!existsSync(envFile)) return undefined;
+  const line = readFileSync(envFile, "utf8")
+    .split(/\r?\n/)
+    .find((entry) => entry.startsWith("VERCEL_AUTOMATION_BYPASS_SECRET="));
+  const raw = line?.slice("VERCEL_AUTOMATION_BYPASS_SECRET=".length).trim();
+  return raw?.replace(/^["']|["']$/g, "") || undefined;
+}
+
+const secret = bypassSecret();
+const TRANSIENT = /ECONNRESET|ECONNREFUSED|EPIPE|ETIMEDOUT|EAI_AGAIN|socket hang up|fetch failed|network/i;
+
+async function withRetry<T>(fn: () => Promise<T>, attempts = 4): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      lastError = error;
+      if (!TRANSIENT.test(String((error as Error)?.message ?? error))) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
+    }
+  }
+  throw lastError;
+}
+
+type Player = { context: BrowserContext; guestId: string; nickname: string };
+
+async function newPlayer(
+  browser: Browser,
+  nickname: string,
+  avatar: string,
+  viewport: { width: number; height: number },
+): Promise<Player> {
+  const context = await browser.newContext({
+    viewport,
+    deviceScaleFactor: 2,
+    isMobile: viewport.width < 700,
+    hasTouch: viewport.width < 700,
+    extraHTTPHeaders: secret ? { "x-vercel-protection-bypass": secret } : {},
+  });
+  await context.addInitScript(() => sessionStorage.setItem("chaos-booted", "1"));
+
+  const res = await withRetry(() =>
+    context.request.post("/api/guest", { data: { nickname, avatar } }),
+  );
+  expect(res.status(), `create guest ${nickname}`).toBe(200);
+  const body = await res.json();
+  return { context, guestId: body.guest.id, nickname };
+}
+
+async function apiPost(player: Player, url: string, data?: unknown) {
+  return withRetry(() =>
+    player.context.request.post(url, data === undefined ? undefined : { data }),
+  );
+}
+
+async function apiGet(player: Player, url: string) {
+  return withRetry(() => player.context.request.get(url));
+}
+
+async function createRoom(host: Player, game: string, maxPlayers: number) {
+  const res = await apiPost(host, "/api/rooms", { game, maxPlayers });
+  expect(res.status(), `create ${game} room`).toBe(201);
+  const body = await res.json();
+  expect(body.roomCode).toMatch(/^[A-Z0-9]{6}$/);
+  return body.roomCode as string;
+}
+
+async function joinRoom(player: Player, code: string) {
+  const res = await apiPost(player, "/api/rooms/join", { code });
+  expect(res.status(), `${player.nickname} joins`).toBe(200);
+}
+
+async function status(host: Player, code: string) {
+  const res = await apiGet(host, `/api/rooms/${code}`);
+  expect(res.status()).toBe(200);
+  const body = await res.json();
+  return body.room.status as string;
+}
+
+async function waitForStatus(host: Player, code: string, wanted: string, maxMs = 90_000) {
+  const started = Date.now();
+  for (;;) {
+    const current = await status(host, code);
+    if (current === wanted) return;
+    if (Date.now() - started > maxMs) {
+      throw new Error(`room ${code} never reached ${wanted} (last ${current})`);
+    }
+    await apiPost(host, `/api/rooms/${code}/tick`);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+  }
+}
+
+async function teardown(host: Player, code: string, players: Player[]) {
+  await apiPost(host, `/api/rooms/${code}/cancel`).catch(() => {});
+  await Promise.all(players.map((player) => player.context.close().catch(() => {})));
+}
+
+const PHONE = { width: 390, height: 844 };
+
+test.describe("in-room polish", () => {
+  test.setTimeout(180_000);
+
+  test("synced start countdown and timer ring on a phone", async ({ browser }) => {
+    const host = await newPlayer(browser, "E2E-P4-H", "violet", PHONE);
+    const second = await newPlayer(browser, "E2E-P4-2", "coral", PHONE);
+    const third = await newPlayer(browser, "E2E-P4-3", "lime", PHONE);
+    const players = [host, second, third];
+    const code = await createRoom(host, "hot-takes", 6);
+
+    try {
+      await joinRoom(second, code);
+      await joinRoom(third, code);
+
+      const page = await host.context.newPage();
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(String(error)));
+      await page.goto(`/room/${code}`, { waitUntil: "domcontentloaded" });
+      await expect(page.locator(".room-code")).toContainText(code);
+
+      // STARTING only lasts countdown_seconds, so land on /play directly.
+      await apiPost(host, `/api/rooms/${code}/start`);
+      await page.goto(`/room/${code}/play`, { waitUntil: "domcontentloaded" });
+
+      const countdown = page.locator(".play-countdown-value");
+      await expect(countdown).toBeVisible({ timeout: 20_000 });
+      await expect(countdown).toHaveText(/^[1-9]$|^GO$/, { timeout: 20_000 });
+      await page.screenshot({
+        path: path.join(SHOT_DIR, "countdown-390.png"),
+        animations: "disabled",
+      });
+
+      // A timed phase must show the ring, and the ring must actually drain.
+      await waitForStatus(host, code, "ROUND_SUBMISSION");
+      await expect(page.locator(".play-ring-value")).toBeVisible({ timeout: 20_000 });
+      const readOffset = () =>
+        page
+          .locator(".play-ring-value")
+          .evaluate((node) => Number(node.getAttribute("stroke-dashoffset")));
+      const first = await readOffset();
+      await page.waitForTimeout(2500);
+      const second_ = await readOffset();
+      expect(second_, "ring must drain as the deadline approaches").toBeGreaterThan(first);
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, "no horizontal overflow at 390px").toBeLessThanOrEqual(1);
+      await page.screenshot({
+        path: path.join(SHOT_DIR, "ring-390.png"),
+        animations: "disabled",
+      });
+      expect(errors, "no uncaught page errors").toEqual([]);
+    } finally {
+      await teardown(host, code, players);
+    }
+  });
+});

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { supabaseBrowser } from "@/lib/supabase/browser";
-import type { RoomSnapshot } from "@/lib/rooms/types";
+import type { RoomSnapshot, RoomStatus } from "@/lib/rooms/types";
 
 export type Connection = "connecting" | "live" | "polling" | "offline";
 
@@ -184,4 +184,24 @@ export function formatClock(ms: number) {
   const minutes = Math.floor(total / 60);
   const seconds = total % 60;
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+export function phaseDurationMs(
+  status: RoomStatus,
+  rules: RoomSnapshot["rules"],
+): number | null {
+  switch (status) {
+    case "STARTING":
+      return rules.countdownSeconds * 1000;
+    case "ROUND_SUBMISSION":
+      return rules.submissionSeconds * 1000;
+    case "ROUND_REVEAL":
+      return rules.revealSeconds * 1000;
+    case "ROUND_SCORING":
+      return rules.scoringSeconds * 1000;
+    case "IN_PROGRESS":
+      return rules.prepSeconds * 1000;
+    default:
+      return null;
+  }
 }

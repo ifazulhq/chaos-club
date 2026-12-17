@@ -17,10 +17,12 @@ import {
 import {
   CONNECTION_LABEL,
   formatClock,
+  phaseDurationMs,
   remainingMs,
   useNow,
   useRoomSync,
 } from "@/components/play/sync";
+import { TimerRing } from "@/components/play/TimerRing";
 import { GAMES, getGame, type Game } from "@/games/registry";
 import type { RoomSnapshot, RoomStatus } from "@/lib/rooms/types";
 import { cn } from "@/lib/utils";
@@ -84,6 +86,7 @@ export function PlayRoom({ initialSnapshot }: { initialSnapshot: RoomSnapshot })
   const countdown = remaining !== null ? formatClock(remaining) : null;
   const urgent = remaining !== null && remaining <= 5000;
   const label = timerLabel(room.status, game);
+  const phaseTotal = phaseDurationMs(room.status, snapshot.rules);
   const youPlayer = snapshot.players.find((player) => player.guestId === snapshot.you.guestId);
   const displayRound = Math.max(room.currentRound, 1);
 
@@ -260,8 +263,16 @@ export function PlayRoom({ initialSnapshot }: { initialSnapshot: RoomSnapshot })
           )}
           {label && (
             <div className={cn("play-clock", urgent && "is-urgent")}>
-              <span>{label}</span>
-              <strong>{countdown ?? "--:--"}</strong>
+              <TimerRing
+                key={`${room.status}:${room.stateVersion}`}
+                remaining={remaining}
+                total={phaseTotal}
+                urgent={urgent}
+              />
+              <span className="play-clock-copy">
+                <span>{label}</span>
+                <strong>{countdown ?? "--:--"}</strong>
+              </span>
             </div>
           )}
         </div>
@@ -300,7 +311,7 @@ export function PlayRoom({ initialSnapshot }: { initialSnapshot: RoomSnapshot })
         {room.status === "FINISHED" && <FinalStandings snapshot={snapshot} />}
 
         {room.status === "STARTING" && (
-          <MatchCountdown game={game} snapshot={snapshot} countdown={countdown} />
+          <MatchCountdown game={game} snapshot={snapshot} remaining={remaining} />
         )}
 
         {room.status === "IN_PROGRESS" && (
