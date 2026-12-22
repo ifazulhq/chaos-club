@@ -25,6 +25,20 @@ self-hosted through `next/font/google`:
 | Inter              | [Google Fonts](https://fonts.google.com/specimen/Inter)                 | SIL Open Font License 1.1 | Body (`--font-body`, unchanged)       |
 | JetBrains Mono     | [Google Fonts](https://fonts.google.com/specimen/JetBrains+Mono)        | SIL Open Font License 1.1 | Timers & room codes (`--font-mono`)   |
 
+### Font files committed for generated images
+
+Match recap Open Graph cards (`src/app/(app)/results/[code]/opengraph-image.tsx`)
+are rendered at request time with `next/og` (Satori), which needs the font bytes
+locally. These two static-weight files are the same approved Bricolage Grotesque
+family, downloaded from Google Fonts and committed under the SIL Open Font
+License 1.1. They are only read by the OG image route, never shipped to the
+browser as web fonts.
+
+| Font                                | File                                                    | Source                                                              | License                   | Used in                                             |
+| ----------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------- | --------------------------------------------------- |
+| Bricolage Grotesque ExtraBold (800) | `assets/fonts/BricolageGrotesque-ExtraBold.ttf`         | [Google Fonts](https://fonts.google.com/specimen/Bricolage+Grotesque) | SIL Open Font License 1.1 | Recap OG card headlines, names, scores, room code   |
+| Bricolage Grotesque Medium (500)    | `assets/fonts/BricolageGrotesque-Medium.ttf`            | [Google Fonts](https://fonts.google.com/specimen/Bricolage+Grotesque) | SIL Open Font License 1.1 | Recap OG card labels, metadata and fallback copy    |
+
 ## Icons
 
 | Asset       | Source                                     | License | Notes                                             |

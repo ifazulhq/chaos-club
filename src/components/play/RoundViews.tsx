@@ -1,6 +1,6 @@
 "use client";
 
-import { Crown, RotateCcw, Trophy } from "lucide-react";
+import { Crown, RotateCcw, Share2, Trophy } from "lucide-react";
 import Link from "next/link";
 
 import { Avatar } from "@/components/ui/Avatar";
@@ -224,6 +224,13 @@ export function FinalStandings({
             {rematching ? "Setting up…" : "Play again with this crew"}
           </button>
         )}
+        <Link
+          href={`/results/${snapshot.room.code}`}
+          className="app-btn app-btn-lime app-btn-lg"
+        >
+          <Share2 aria-hidden="true" className="size-4" />
+          Share recap
+        </Link>
         <Link
           href={`/create-room?game=${snapshot.room.gameSlug}`}
           className={cn("app-btn app-btn-lg", onRematch ? "app-btn-ghost" : "app-btn-primary")}
