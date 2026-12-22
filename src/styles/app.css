@@ -4237,6 +4237,12 @@ a.profile-crew:hover {
   cursor: pointer;
 }
 
+.crew-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.1rem;
+}
+
 .crew-detail {
   display: grid;
   gap: 1.1rem;

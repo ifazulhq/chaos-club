@@ -318,6 +318,62 @@ export function CrewsPanel() {
             )}
           </section>
         </Reveal>
+
+        <Reveal delay={0.1}>
+          <section className="crew-panel" aria-labelledby="crews-join">
+            <div className="crew-panel-head">
+              <div>
+                <p className="app-eyebrow">JOIN WITH A CODE</p>
+                <h2 id="crews-join" className="crew-panel-title">
+                  Got a six-character invite?
+                </h2>
+              </div>
+            </div>
+
+            <form className="crew-form" onSubmit={onJoin} noValidate>
+              <div className="app-field">
+                <label className="app-label" htmlFor="crew-code">
+                  Crew code
+                </label>
+                <input
+                  id="crew-code"
+                  className="app-input crew-code-input"
+                  placeholder="ABC123"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  maxLength={8}
+                  aria-invalid={Boolean(joinForm.formState.errors.code)}
+                  {...joinForm.register("code")}
+                />
+                {joinForm.formState.errors.code && (
+                  <p className="app-error-text">{joinForm.formState.errors.code.message}</p>
+                )}
+              </div>
+
+              {joinNotice && (
+                <FormNotice tone={joinNotice.tone} title={joinNotice.title}>
+                  <p>{joinNotice.message}</p>
+                </FormNotice>
+              )}
+
+              <button
+                type="submit"
+                className="app-btn app-btn-ghost app-submit"
+                disabled={joinForm.formState.isSubmitting}
+              >
+                {joinForm.formState.isSubmitting ? (
+                  <>
+                    <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                    Joining…
+                  </>
+                ) : (
+                  "Join crew"
+                )}
+              </button>
+            </form>
+          </section>
+        </Reveal>
       </div>
 
       <div className="crew-side">
@@ -333,7 +389,7 @@ export function CrewsPanel() {
                 </div>
               </div>
 
-              <form className="app-form" onSubmit={onCreate} noValidate>
+              <form className="crew-form" onSubmit={onCreate} noValidate>
                 <div className="app-field">
                   <label className="app-label" htmlFor="crew-name">
                     Crew name
@@ -423,61 +479,6 @@ export function CrewsPanel() {
           </Reveal>
         )}
 
-        <Reveal delay={0.1}>
-          <section className="crew-panel" aria-labelledby="crews-join">
-            <div className="crew-panel-head">
-              <div>
-                <p className="app-eyebrow">JOIN WITH A CODE</p>
-                <h2 id="crews-join" className="crew-panel-title">
-                  Got a six-character invite?
-                </h2>
-              </div>
-            </div>
-
-            <form className="app-form" onSubmit={onJoin} noValidate>
-              <div className="app-field">
-                <label className="app-label" htmlFor="crew-code">
-                  Crew code
-                </label>
-                <input
-                  id="crew-code"
-                  className="app-input crew-code-input"
-                  placeholder="ABC123"
-                  autoComplete="off"
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  maxLength={8}
-                  aria-invalid={Boolean(joinForm.formState.errors.code)}
-                  {...joinForm.register("code")}
-                />
-                {joinForm.formState.errors.code && (
-                  <p className="app-error-text">{joinForm.formState.errors.code.message}</p>
-                )}
-              </div>
-
-              {joinNotice && (
-                <FormNotice tone={joinNotice.tone} title={joinNotice.title}>
-                  <p>{joinNotice.message}</p>
-                </FormNotice>
-              )}
-
-              <button
-                type="submit"
-                className="app-btn app-btn-ghost app-submit"
-                disabled={joinForm.formState.isSubmitting}
-              >
-                {joinForm.formState.isSubmitting ? (
-                  <>
-                    <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-                    Joining…
-                  </>
-                ) : (
-                  "Join crew"
-                )}
-              </button>
-            </form>
-          </section>
-        </Reveal>
       </div>
     </div>
   );
