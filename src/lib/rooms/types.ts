@@ -1,7 +1,10 @@
 import { z } from "zod";
 
 import { AVATAR_IDS } from "@/config/avatars";
-import { GAME_SLUGS } from "@/games/registry";
+// From games/types (leaf module), not the registry: the registry imports game
+// components, which import this file — going through the registry is a cycle
+// that evaluates game objects before they exist in bundled builds.
+import { GAME_SLUGS } from "@/games/types";
 
 export const roomStatusSchema = z.enum([
   "WAITING",

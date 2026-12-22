@@ -5,22 +5,22 @@ import { wouldYouRather } from "@/games/would-you-rather";
 import type { Game } from "@/games/types";
 import type { RoomSnapshot } from "@/lib/rooms/types";
 
-/** Mini-games the wheel can land on. Keys match rounds.source_slug. */
-const MODES = new Map<string, Game>([
-  [wouldYouRather.slug, wouldYouRather],
-  [hotTakes.slug, hotTakes],
-  [superlatives.slug, superlatives],
-  [rapidFireTrivia.slug, rapidFireTrivia],
-]);
+let modes: Map<string, Game> | null = null;
 
-export function rouletteMode(round: RoomSnapshot["round"]): Game | null {
-  if (!round) return null;
-  return MODES.get(round.sourceSlug) ?? null;
+// Built lazily: the registry and game components import each other, so reading
+// a game's properties at module-eval time can hit the TDZ in bundled builds.
+function modeIndex(): Map<string, Game> {
+  modes ??= new Map<string, Game>([
+    [wouldYouRather.slug, wouldYouRather],
+    [hotTakes.slug, hotTakes],
+    [superlatives.slug, superlatives],
+    [rapidFireTrivia.slug, rapidFireTrivia],
+  ]);
+  return modes;
 }
 
-export const ROULETTE_MODES: readonly Game[] = [
-  wouldYouRather,
-  hotTakes,
-  superlatives,
-  rapidFireTrivia,
-];
+/** Mini-games the wheel can land on. Keys match rounds.source_slug. */
+export function rouletteMode(round: RoomSnapshot["round"]): Game | null {
+  if (!round) return null;
+  return modeIndex().get(round.sourceSlug) ?? null;
+}
