@@ -6,6 +6,7 @@ import { Reveal } from "@/components/animations/Reveal";
 import { GameIcon } from "@/components/app/GameIcon";
 import { PageHero } from "@/components/app/PageHero";
 import { GAMES, GAME_COUNT_WORD } from "@/games/registry";
+import { T } from "@/i18n/T";
 
 export const metadata: Metadata = {
   title: "Games",
@@ -16,30 +17,37 @@ export default function GamesPage() {
   return (
     <div className="app-page">
       <PageHero
-        eyebrow="THE LINEUP"
+        eyebrow={<T k="gamesPage.eyebrow" />}
         title={
           <>
-            {GAME_COUNT_WORD} ways to expose
+            <T k="gamesPage.titleLead" vars={{ count: GAME_COUNT_WORD }} />
             <br />
-            <span className="app-accent">your friends.</span>
+            <span className="app-accent">
+              <T k="gamesPage.titleAccent" />
+            </span>
           </>
         }
-        copy="Every game is built to start an argument, settle a score and give the group chat material for weeks. Pick one and open a room."
+        copy={<T k="gamesPage.copy" />}
       >
         <Link href="/create-room" className="app-btn app-btn-primary">
-          Create a room
+          <T k="common.createRoom" />
           <ArrowUpRight aria-hidden="true" className="size-4" />
         </Link>
         <Link href="/how-to-play" className="app-btn app-btn-ghost">
-          How it works
+          <T k="common.howItWorks" />
         </Link>
       </PageHero>
 
       <section className="app-section" aria-labelledby="game-list-title">
         <div className="app-section-head">
-          <p className="app-eyebrow">ALL {GAME_COUNT_WORD.toUpperCase()} GAMES</p>
+          <p className="app-eyebrow">
+            <T
+              k="gamesPage.allEyebrow"
+              vars={{ count: GAME_COUNT_WORD.toUpperCase() }}
+            />
+          </p>
           <h2 id="game-list-title" className="app-section-title">
-            Pick the damage.
+            <T k="gamesPage.pickTitle" />
           </h2>
         </div>
 
@@ -65,7 +73,7 @@ export default function GamesPage() {
                     {game.players} · {game.duration}
                   </span>
                   <Link href={`/games/${game.slug}`} className="app-link-arrow">
-                    View game
+                    <T k="gamesPage.viewGame" />
                     <ArrowUpRight aria-hidden="true" className="size-3.5" />
                   </Link>
                 </div>
@@ -77,18 +85,22 @@ export default function GamesPage() {
 
       <section className="app-cta-band">
         <div>
-          <p className="app-eyebrow">READY WHEN YOU ARE</p>
-          <h2 className="app-cta-title">Open a room. Send the code.</h2>
+          <p className="app-eyebrow">
+            <T k="gamesPage.ctaEyebrow" />
+          </p>
+          <h2 className="app-cta-title">
+            <T k="gamesPage.ctaTitle" />
+          </h2>
           <p className="app-lede">
-            No downloads, no accounts. {GAME_COUNT_WORD} games, one group chat and a server that keeps score.
+            <T k="gamesPage.ctaLede" vars={{ count: GAME_COUNT_WORD }} />
           </p>
         </div>
         <div className="app-page-actions">
           <Link href="/create-room" className="app-btn app-btn-lime app-btn-lg">
-            Create a room
+            <T k="common.createRoom" />
           </Link>
           <Link href="/join" className="app-btn app-btn-ghost app-btn-lg">
-            Join with a code
+            <T k="common.joinWithCode" />
           </Link>
         </div>
       </section>

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { LeaderboardPanel } from "@/components/app/LeaderboardPanel";
 import { PageHero } from "@/components/app/PageHero";
+import { T } from "@/i18n/T";
 
 type LeaderboardPageProps = {
   searchParams: Promise<{ crew?: string | string[] }>;
@@ -31,21 +32,23 @@ export default async function LeaderboardPage({ searchParams }: LeaderboardPageP
   return (
     <div className="app-page">
       <PageHero
-        eyebrow="LEADERBOARD"
+        eyebrow={<T k="leaderboardPage.eyebrow" />}
         title={
           <>
-            Every finished room
+            <T k="leaderboardPage.titleLine1" />
             <br />
-            <span className="app-accent">counts here.</span>
+            <span className="app-accent">
+              <T k="leaderboardPage.titleLine2" />
+            </span>
           </>
         }
-        copy="Server-counted points from finished matches across CHAOS CLUB. Switch to a crew board to see how your group stacks up on its own."
+        copy={<T k="leaderboardPage.copy" />}
       >
         <Link href="/crews" className="app-btn app-btn-ghost">
-          Your crews
+          <T k="leaderboardPage.crews" />
         </Link>
         <Link href="/create-room" className="app-btn app-btn-primary">
-          Create a room
+          <T k="common.createRoom" />
         </Link>
       </PageHero>
 

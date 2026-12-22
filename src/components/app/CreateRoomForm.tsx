@@ -11,6 +11,8 @@ import { GameIcon } from "@/components/app/GameIcon";
 import { useGuest } from "@/components/app/GuestProvider";
 import { IdentityFields } from "@/components/app/IdentityFields";
 import { GAMES, getGame } from "@/games/registry";
+import { toBengaliDigits } from "@/i18n/config";
+import { useLocale } from "@/i18n/LocaleProvider";
 import type { GuestCrew } from "@/lib/accounts/types";
 import { cn } from "@/lib/utils";
 import { createRoomSchema, type CreateRoomInput } from "@/lib/validation";
@@ -24,6 +26,9 @@ type SubmitStatus = {
 
 export function CreateRoomForm() {
   const router = useRouter();
+  const { t, locale } = useLocale();
+  const countLabel = (value: number | string) =>
+    locale === "bn" ? toBengaliDigits(value) : String(value);
   const { guest, save } = useGuest();
   const [status, setStatus] = useState<SubmitStatus>(null);
   const [crewState, setCrewState] = useState<{ guestId: string; crews: GuestCrew[] } | null>(
@@ -113,7 +118,7 @@ export function CreateRoomForm() {
 
     const saved = await save({ nickname: values.nickname, avatar: values.avatar });
     if (!saved.ok) {
-      setStatus({ tone: "error", title: "GUEST PROFILE NOT SAVED", message: saved.error });
+      setStatus({ tone: "error", title: t("form.guestNotSaved"), message: saved.error });
       return;
     }
 
@@ -140,24 +145,23 @@ export function CreateRoomForm() {
       if (response.status === 503) {
         setStatus({
           tone: "warn",
-          title: "ROOMS AREN'T LIVE YET",
-          message: data?.error ?? "The game server isn't connected.",
-          detail:
-            "Your guest profile is saved. Room creation switches on when the backend is connected.",
+          title: t("form.roomsNotLive"),
+          message: data?.error ?? t("form.serverNotConnected"),
+          detail: t("form.notLiveDetail"),
         });
         return;
       }
 
       setStatus({
         tone: "error",
-        title: "ROOM NOT CREATED",
-        message: data?.error ?? "Something went wrong. Try again.",
+        title: t("createForm.notCreated"),
+        message: data?.error ?? t("form.tryAgain"),
       });
     } catch {
       setStatus({
         tone: "error",
-        title: "NETWORK ERROR",
-        message: "Check your connection and try again.",
+        title: t("form.networkError"),
+        message: t("form.networkMessage"),
       });
     }
   });
@@ -167,9 +171,13 @@ export function CreateRoomForm() {
       <form className="app-form" onSubmit={onSubmit} noValidate>
         <div className="app-field">
           <span className="app-label">
-            <span className="app-label-index">01</span> Pick a game
+            <span className="app-label-index">01</span> {t("createForm.pickGame")}
           </span>
-          <div className="app-game-options" role="radiogroup" aria-label="Game">
+          <div
+            className="app-game-options"
+            role="radiogroup"
+            aria-label={t("createForm.gameLabel")}
+          >
             {GAMES.map((item) => {
               const selected = item.slug === game.slug;
               return (
@@ -197,10 +205,10 @@ export function CreateRoomForm() {
         <div className="app-field">
           <div className="app-label-row">
             <label className="app-label" htmlFor="players">
-              <span className="app-label-index">02</span> Player limit
+              <span className="app-label-index">02</span> {t("createForm.playerLimit")}
             </label>
             <output className="app-range-value" htmlFor="players">
-              {maxPlayers} players
+              {t("createForm.playersCount", { count: countLabel(maxPlayers) })}
             </output>
           </div>
           <input
@@ -218,12 +226,14 @@ export function CreateRoomForm() {
             <span>{game.maxPlayers}</span>
           </div>
           {errors.maxPlayers && <p className="app-error-text">{errors.maxPlayers.message}</p>}
-          <p className="app-hint">{game.name} works best with a full room, but never more than 8.</p>
+          <p className="app-hint">
+            {t("createForm.rangeHint", { game: game.name })}
+          </p>
         </div>
 
         <div className="app-field">
           <span className="app-label">
-            <span className="app-label-index">03</span> Your guest
+            <span className="app-label-index">03</span> {t("createForm.guestSection")}
           </span>
           <IdentityFields
             nicknameField={register("nickname")}
@@ -237,10 +247,10 @@ export function CreateRoomForm() {
         {crews.length > 0 && (
           <div className="app-field">
             <label className="app-label" htmlFor="crew">
-              <span className="app-label-index">04</span> Play for a crew
+              <span className="app-label-index">04</span> {t("createForm.crewLabel")}
             </label>
             <select id="crew" className="app-input app-select" {...register("crewCode")}>
-              <option value="">No crew — solo chaos</option>
+              <option value="">{t("createForm.crewNone")}</option>
               {crews.map((crew) => (
                 <option key={crew.code} value={crew.code}>
                   {crew.name} · {crew.code}
@@ -249,8 +259,8 @@ export function CreateRoomForm() {
             </select>
             <p className="app-hint">
               {selectedCrew
-                ? `Finished matches tag ${selectedCrew.name} and count toward its board.`
-                : "Untagged rooms still count on the global board."}
+                ? t("createForm.crewTagged", { name: selectedCrew.name })
+                : t("createForm.crewUntagged")}
             </p>
           </div>
         )}
@@ -270,23 +280,21 @@ export function CreateRoomForm() {
           {isSubmitting ? (
             <>
               <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-              Creating room…
+              {t("createForm.creating")}
             </>
           ) : (
             <>
-              Create room
+              {t("common.createRoom")}
               <ArrowRight aria-hidden="true" className="size-4" />
             </>
           )}
         </button>
-        <p className="app-fineprint">
-          No account, no app store, no mercy. The room code is generated when you create it.
-        </p>
+        <p className="app-fineprint">{t("createForm.fineprint")}</p>
       </form>
 
-      <aside className="app-preview" aria-label="Room preview">
+      <aside className="app-preview" aria-label={t("createForm.previewLabel")}>
         <div className="app-preview-top">
-          <p className="app-eyebrow">ROOM PREVIEW</p>
+          <p className="app-eyebrow">{t("createForm.previewEyebrow")}</p>
           <span className="app-chip" data-tone={game.tone}>
             {game.meta}
           </span>
@@ -302,36 +310,34 @@ export function CreateRoomForm() {
 
         <dl className="app-preview-list">
           <div>
-            <dt>Host</dt>
-            <dd>{nickname.trim() || "You"}</dd>
+            <dt>{t("createForm.previewHost")}</dt>
+            <dd>{nickname.trim() || t("createForm.previewYou")}</dd>
           </div>
           <div>
-            <dt>Players</dt>
-            <dd>Up to {maxPlayers}</dd>
+            <dt>{t("createForm.previewPlayers")}</dt>
+            <dd>{t("createForm.previewUpTo", { count: countLabel(maxPlayers) })}</dd>
           </div>
           <div>
-            <dt>Duration</dt>
+            <dt>{t("createForm.previewDuration")}</dt>
             <dd>{game.duration}</dd>
           </div>
           {selectedCrew && (
             <div>
-              <dt>Crew</dt>
+              <dt>{t("createForm.previewCrew")}</dt>
               <dd>{selectedCrew.name}</dd>
             </div>
           )}
           <div>
-            <dt>Room code</dt>
-            <dd>Generated on create</dd>
+            <dt>{t("createForm.previewCode")}</dt>
+            <dd>{t("createForm.previewCodeValue")}</dd>
           </div>
         </dl>
 
-        <p className="app-preview-note">
-          The server owns the clock, the answers and the score. The group chat supplies the chaos.
-        </p>
+        <p className="app-preview-note">{t("createForm.previewNote")}</p>
 
         <p className="app-build-note">
           <span aria-hidden="true" className="live-dot" />
-          Early build — guest profiles are live; rooms connect with the backend.
+          {t("createForm.buildNote")}
         </p>
       </aside>
     </div>

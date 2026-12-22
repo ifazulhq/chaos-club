@@ -4,11 +4,13 @@ import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { SITE_URL } from "@/config/site";
+import { useT } from "@/i18n/LocaleProvider";
 
 const SAMPLE_CODE = "CH4OS7";
 const INVITE_HOST = new URL(SITE_URL).host;
 
 export function CopyRoomCode() {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
@@ -39,14 +41,17 @@ export function CopyRoomCode() {
   return (
     <div className="invite-panel glass-card">
       <div className="invite-panel-top">
-        <span className="mini-label">Room code · sample</span>
+        <span className="mini-label">{t("invite.sampleLabel")}</span>
         <span className="invite-live">
-          <span className="live-dot" aria-hidden="true" /> waiting for friends
+          <span className="live-dot" aria-hidden="true" /> {t("invite.waiting")}
         </span>
       </div>
 
       <div className="invite-code-row">
-        <span className="invite-code" aria-label={`Sample room code ${SAMPLE_CODE}`}>
+        <span
+          className="invite-code"
+          aria-label={t("invite.sampleAria", { code: SAMPLE_CODE })}
+        >
           {SAMPLE_CODE}
         </span>
         <button
@@ -60,13 +65,13 @@ export function CopyRoomCode() {
           ) : (
             <Copy aria-hidden="true" className="size-3.5" />
           )}
-          {copied ? "Copied" : "Copy"}
+          {copied ? t("invite.copied") : t("invite.copy")}
         </button>
       </div>
 
-      <span className="invite-link">{INVITE_HOST}/join · one link, zero friction</span>
+      <span className="invite-link">{t("invite.link", { host: INVITE_HOST })}</span>
       <span role="status" className="sr-only">
-        {copied ? "Sample room code copied to clipboard" : ""}
+        {copied ? t("invite.copiedStatus") : ""}
       </span>
     </div>
   );

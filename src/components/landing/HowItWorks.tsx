@@ -7,27 +7,14 @@ import { useRef, useState } from "react";
 import { Reveal } from "@/components/animations/Reveal";
 import { CopyRoomCode } from "@/components/landing/CopyRoomCode";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { useT } from "@/i18n/LocaleProvider";
+import type { MessageKey } from "@/i18n/messages";
 
-const STEPS = [
-  {
-    index: "01",
-    label: "Create",
-    title: "Create the room",
-    copy: "Name your chaos, pick a game and set the player limit. The room code is generated the moment you hit go.",
-  },
-  {
-    index: "02",
-    label: "Invite",
-    title: "Drop the code",
-    copy: "One six-character code or one link. Everyone lands in the same lobby with a nickname and an avatar.",
-  },
-  {
-    index: "03",
-    label: "Play",
-    title: "Let it burn",
-    copy: "Rounds run on a server clock. Everyone submits together, results land together and the server counts every point.",
-  },
-] as const;
+const STEPS: readonly { index: string; label: MessageKey; title: MessageKey; copy: MessageKey }[] = [
+  { index: "01", label: "how.step1.label", title: "how.step1.title", copy: "how.step1.copy" },
+  { index: "02", label: "how.step2.label", title: "how.step2.title", copy: "how.step2.copy" },
+  { index: "03", label: "how.step3.label", title: "how.step3.title", copy: "how.step3.copy" },
+];
 
 const QR_CELLS = new Set([
   0, 1, 2, 4, 5, 6, 7, 9, 11, 13, 14, 16, 18, 20, 21, 22, 24, 25, 26, 28, 30, 32, 33, 35, 36, 38,
@@ -35,6 +22,7 @@ const QR_CELLS = new Set([
 ]);
 
 export function HowItWorks() {
+  const t = useT();
   const stepsRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const { scrollYProgress } = useScroll({
@@ -55,22 +43,22 @@ export function HowItWorks() {
         <div className="lg:sticky lg:top-28 lg:self-start">
           <Reveal>
             <SectionHeading
-              eyebrow="02 — The flow"
+              eyebrow={t("how.eyebrow")}
               title={
                 <>
-                  Create.
+                  {t("how.titleCreate")}
                   <br />
-                  Invite.
+                  {t("how.titleInvite")}
                   <br />
-                  <span className="text-highlight">Play.</span>
+                  <span className="text-highlight">{t("how.titlePlay")}</span>
                 </>
               }
-              description="No downloads, no accounts, no 20-minute setup. The room exists before the group chat finishes arguing about what to play."
+              description={t("how.description")}
             />
           </Reveal>
 
           <Reveal delay={0.12} className="mt-9 hidden lg:block">
-            <ol className="how-toc" aria-label="How it works steps">
+            <ol className="how-toc" aria-label={t("how.tocLabel")}>
               {STEPS.map((step, index) => (
                 <li
                   key={step.label}
@@ -78,7 +66,7 @@ export function HowItWorks() {
                   aria-current={active === index ? "step" : undefined}
                 >
                   <span className="how-toc-index">{step.index}</span>
-                  <span>{step.label}</span>
+                  <span>{t(step.label)}</span>
                   <span className="how-toc-line" aria-hidden="true" />
                 </li>
               ))}
@@ -87,8 +75,7 @@ export function HowItWorks() {
 
           <Reveal delay={0.18} className="mt-10 hidden lg:block">
             <p className="max-w-sm text-sm leading-relaxed text-muted">
-              Built for the messy group chat: mid-round reconnects, host
-              hand-offs and server-verified deadlines.
+              {t("how.footnote")}
             </p>
           </Reveal>
         </div>
@@ -100,11 +87,11 @@ export function HowItWorks() {
                 <div className="step-head">
                   <span className="step-number">{step.index}</span>
                   <div>
-                    <p className="step-eyebrow">{step.label}</p>
-                    <h3 className="step-title">{step.title}</h3>
+                    <p className="step-eyebrow">{t(step.label)}</p>
+                    <h3 className="step-title">{t(step.title)}</h3>
                   </div>
                 </div>
-                <p className="step-copy">{step.copy}</p>
+                <p className="step-copy">{t(step.copy)}</p>
 
                 {index === 0 && (
                   <div className="step-visual step-visual--create" aria-hidden="true">

@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 
 import { GameArt } from "@/components/landing/GameArt";
 import type { Game } from "@/games/registry";
+import { useT } from "@/i18n/LocaleProvider";
 
 type GameDetailDialogProps = {
   game: Game | null;
@@ -13,6 +14,7 @@ type GameDetailDialogProps = {
 };
 
 export function GameDetailDialog({ game, onClose }: GameDetailDialogProps) {
+  const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -59,7 +61,7 @@ export function GameDetailDialog({ game, onClose }: GameDetailDialogProps) {
             type="button"
             className="game-dialog-close"
             onClick={onClose}
-            aria-label="Close game details"
+            aria-label={t("dialog.close")}
           >
             <X aria-hidden="true" className="size-4" />
           </button>
@@ -97,11 +99,9 @@ export function GameDetailDialog({ game, onClose }: GameDetailDialogProps) {
               href={`/create-room?game=${game.slug}`}
               className="btn btn-primary w-full sm:w-auto"
             >
-              Create a room with this game
+              {t("dialog.create")}
             </Link>
-            <p className="dialog-footnote">
-              Pick it from the lobby. You can change games between rounds.
-            </p>
+            <p className="dialog-footnote">{t("dialog.footnote")}</p>
           </div>
         </div>
       )}

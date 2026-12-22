@@ -3,11 +3,13 @@
 import { Volume2, VolumeX } from "lucide-react";
 import { useEffect, useSyncExternalStore } from "react";
 
+import { useT } from "@/i18n/LocaleProvider";
 import { isSoundEnabled, setSoundEnabled, subscribeSound, unlockAudio } from "@/lib/sound";
 
 const serverSnapshot = () => false;
 
 export function SoundToggle() {
+  const t = useT();
   const enabled = useSyncExternalStore(subscribeSound, isSoundEnabled, serverSnapshot);
 
   useEffect(() => {
@@ -17,7 +19,7 @@ export function SoundToggle() {
     return () => window.removeEventListener("pointerdown", unlock);
   }, [enabled]);
 
-  const label = enabled ? "Mute sound and haptics" : "Enable sound and haptics";
+  const label = enabled ? t("sound.mute") : t("sound.enable");
 
   return (
     <button

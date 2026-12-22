@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { PageHero } from "@/components/app/PageHero";
 import { RecoverForm } from "@/components/app/RecoverForm";
+import { T } from "@/i18n/T";
 
 export const metadata: Metadata = {
   title: "Recover your profile",
@@ -14,15 +15,17 @@ export default function RecoverPage() {
   return (
     <div className="app-page">
       <PageHero
-        eyebrow="NEW DEVICE?"
+        eyebrow={<T k="recoverPage.eyebrow" />}
         title={
           <>
-            One key.
+            <T k="recoverPage.titleLine1" />
             <br />
-            <span className="app-accent">Same you.</span>
+            <span className="app-accent">
+              <T k="recoverPage.titleLine2" />
+            </span>
           </>
         }
-        copy="Recovery keys are the whole account system: 16 characters, shown once, never emailed. Paste yours and this browser picks up your guest."
+        copy={<T k="recoverPage.copy" />}
       />
 
       <RecoverForm />

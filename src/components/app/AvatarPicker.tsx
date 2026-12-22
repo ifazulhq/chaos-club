@@ -3,6 +3,7 @@
 import { Check } from "lucide-react";
 
 import { AVATARS, type AvatarId } from "@/config/avatars";
+import { useT } from "@/i18n/LocaleProvider";
 
 export function AvatarPicker({
   value,
@@ -11,8 +12,10 @@ export function AvatarPicker({
   value: AvatarId;
   onChange: (avatar: AvatarId) => void;
 }) {
+  const t = useT();
+
   return (
-    <div className="app-avatar-picker" role="radiogroup" aria-label="Avatar color">
+    <div className="app-avatar-picker" role="radiogroup" aria-label={t("identity.avatarColor")}>
       {AVATARS.map((avatar) => {
         const selected = avatar.id === value;
         return (

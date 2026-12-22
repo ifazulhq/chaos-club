@@ -5,17 +5,21 @@ import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
+import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { CHAOS_EASE } from "@/lib/motion";
+import { useT } from "@/i18n/LocaleProvider";
+import type { MessageKey } from "@/i18n/messages";
 import { cn } from "@/lib/utils";
 
-const LINKS = [
-  { id: "games", label: "Games" },
-  { id: "how-it-works", label: "How it works" },
-  { id: "competition", label: "The competition" },
-] as const;
+const LINKS: readonly { id: string; key: MessageKey }[] = [
+  { id: "games", key: "nav.games" },
+  { id: "how-it-works", key: "nav.howItWorks" },
+  { id: "competition", key: "nav.competition" },
+];
 
 export function Navbar() {
+  const t = useT();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>("");
@@ -114,7 +118,7 @@ export function Navbar() {
           <BrandMark />
 
           <nav
-            aria-label="Primary"
+            aria-label={t("nav.primary")}
             className="hidden items-center gap-1 lg:flex"
           >
             {LINKS.map((link) => (
@@ -124,17 +128,18 @@ export function Navbar() {
                 aria-current={active === link.id ? "true" : undefined}
                 className={cn("nav-link", active === link.id && "is-active")}
               >
-                {link.label}
+                {t(link.key)}
               </a>
             ))}
           </nav>
 
           <div className="hidden items-center gap-2.5 lg:flex">
             <Link href="/join" className="btn btn-ghost nav-cta">
-              Join room
+              {t("nav.joinRoom")}
             </Link>
+            <LanguageToggle />
             <Link href="/create-room" className="btn btn-primary nav-cta">
-              Create room
+              {t("nav.createRoom")}
             </Link>
           </div>
 
@@ -144,7 +149,7 @@ export function Navbar() {
             className="icon-button lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? t("nav.closeMenu") : t("nav.openMenu")}
             onClick={() => setOpen((value) => !value)}
           >
             {open ? (
@@ -163,7 +168,7 @@ export function Navbar() {
             ref={panelRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Site menu"
+            aria-label={t("nav.menuLabel")}
             className="mobile-menu fixed inset-0 z-40 lg:hidden"
             initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -175,7 +180,7 @@ export function Navbar() {
             <div className="mobile-menu-grid absolute inset-0" aria-hidden="true" />
 
             <div className="relative flex h-svh flex-col px-5 pb-8 pt-24">
-              <nav aria-label="Mobile" className="mt-6 flex flex-col">
+              <nav aria-label={t("nav.mobile")} className="mt-6 flex flex-col">
                 {LINKS.map((link, index) => (
                   <motion.a
                     key={link.id}
@@ -191,7 +196,7 @@ export function Navbar() {
                     className="mobile-menu-link group flex items-baseline justify-between border-b border-line py-5"
                   >
                     <span className="font-display text-4xl font-bold uppercase tracking-[-0.04em]">
-                      {link.label}
+                      {t(link.key)}
                     </span>
                     <span className="font-display text-xs text-muted">
                       0{index + 1}
@@ -201,20 +206,23 @@ export function Navbar() {
               </nav>
 
               <div className="mt-auto grid gap-3 pt-10">
+                <div className="mb-2 flex justify-center">
+                  <LanguageToggle />
+                </div>
                 <Link
                   href="/create-room"
                   className="btn btn-primary btn-large w-full"
                 >
-                  Create a room
+                  {t("common.createRoom")}
                 </Link>
                 <Link
                   href="/join"
                   className="btn btn-ghost btn-large w-full"
                 >
-                  Join with a code
+                  {t("common.joinWithCode")}
                 </Link>
                 <p className="pt-2 text-center text-xs leading-relaxed text-muted">
-                  No sign-ups. No downloads. Just the group chat, weaponised.
+                  {t("nav.mobileNote")}
                 </p>
               </div>
             </div>

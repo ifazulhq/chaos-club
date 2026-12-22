@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
 type PageHeroProps = {
-  eyebrow: string;
+  eyebrow: ReactNode;
   title: ReactNode;
-  copy?: string;
+  copy?: ReactNode;
   children?: ReactNode;
 };
 

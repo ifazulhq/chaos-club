@@ -6,6 +6,8 @@ import { AnalyticsTracker } from "@/components/analytics/AnalyticsTracker";
 import { PwaRegister } from "@/components/pwa/PwaRegister";
 import { SITE_URL } from "@/config/site";
 import { GAME_COUNT_WORD } from "@/games/registry";
+import { LocaleProvider } from "@/i18n/LocaleProvider";
+import { T } from "@/i18n/T";
 
 import "./globals.css";
 
@@ -75,6 +77,8 @@ const themeScript = `(function(){try{var stored=localStorage.getItem("chaos-them
 
 const bootScript = `(function(){try{if(sessionStorage.getItem("chaos-booted")==="1")document.documentElement.dataset.booted="1";}catch(error){}})();`;
 
+const localeScript = `(function(){try{var cookie=document.cookie.match(/(?:^|;\\s*)chaos-locale=(bn|en)(?:;|$)/);var saved=cookie?cookie[1]:localStorage.getItem("chaos-locale");var locale=saved==="bn"||saved==="en"?saved:((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase().indexOf("bn")===0?"bn":"en";document.documentElement.lang=locale;document.documentElement.dataset.locale=locale;}catch(error){}})();`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
@@ -86,19 +90,22 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: localeScript }} />
       </head>
       <body className="min-h-svh bg-ink font-body text-paper antialiased">
-        <a href="#main" className="skip-link">
-          Skip to content
-        </a>
-        <Suspense fallback={null}>
-          <AnalyticsTracker />
-        </Suspense>
-        <PwaRegister />
-        {children}
-        <noscript>
-          <style>{`[data-reveal],.hero-word{opacity:1!important;transform:none!important}`}</style>
-        </noscript>
+        <LocaleProvider>
+          <a href="#main" className="skip-link">
+            <T k="common.skipToContent" />
+          </a>
+          <Suspense fallback={null}>
+            <AnalyticsTracker />
+          </Suspense>
+          <PwaRegister />
+          {children}
+          <noscript>
+            <style>{`[data-reveal],.hero-word{opacity:1!important;transform:none!important}`}</style>
+          </noscript>
+        </LocaleProvider>
       </body>
     </html>
   );

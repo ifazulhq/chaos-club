@@ -5,6 +5,7 @@ import type { UseFormRegisterReturn } from "react-hook-form";
 import { AvatarPicker } from "@/components/app/AvatarPicker";
 import { Avatar } from "@/components/ui/Avatar";
 import { avatarIndex, type AvatarId } from "@/config/avatars";
+import { useT } from "@/i18n/LocaleProvider";
 
 type IdentityFieldsProps = {
   nicknameField: UseFormRegisterReturn;
@@ -21,25 +22,27 @@ export function IdentityFields({
   avatar,
   onAvatarChange,
 }: IdentityFieldsProps) {
+  const t = useT();
+
   return (
     <div className="app-identity">
       <div className="app-identity-preview">
         <Avatar name={nickname || "?"} index={avatarIndex(avatar)} size="lg" />
         <div>
-          <p className="app-eyebrow">Your guest</p>
-          <p className="app-identity-name">{nickname.trim() || "Pick a name"}</p>
-          <p className="app-hint">No account. Just a name the room can call you.</p>
+          <p className="app-eyebrow">{t("identity.eyebrow")}</p>
+          <p className="app-identity-name">{nickname.trim() || t("identity.pickName")}</p>
+          <p className="app-hint">{t("identity.hint")}</p>
         </div>
       </div>
 
       <div className="app-field">
         <label className="app-label" htmlFor="nickname">
-          Nickname
+          {t("identity.nickname")}
         </label>
         <input
           id="nickname"
           className="app-input"
-          placeholder="e.g. Nova"
+          placeholder={t("identity.nicknamePlaceholder")}
           autoComplete="nickname"
           maxLength={16}
           aria-invalid={Boolean(nicknameError)}
@@ -54,9 +57,9 @@ export function IdentityFields({
       </div>
 
       <div className="app-field">
-        <span className="app-label">Avatar color</span>
+        <span className="app-label">{t("identity.avatarColor")}</span>
         <AvatarPicker value={avatar} onChange={onAvatarChange} />
-        <p className="app-hint">Your initials do the rest.</p>
+        <p className="app-hint">{t("identity.avatarHint")}</p>
       </div>
     </div>
   );

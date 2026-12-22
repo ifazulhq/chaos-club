@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { CreateRoomForm } from "@/components/app/CreateRoomForm";
 import { PageHero } from "@/components/app/PageHero";
+import { T } from "@/i18n/T";
 
 export const metadata: Metadata = {
   title: "Create a room",
@@ -13,15 +14,17 @@ export default function CreateRoomPage() {
   return (
     <div className="app-page">
       <PageHero
-        eyebrow="NEW ROOM"
+        eyebrow={<T k="createRoomPage.eyebrow" />}
         title={
           <>
-            Build the room.
+            <T k="createRoomPage.titleLine1" />
             <br />
-            <span className="app-accent">Let it burn.</span>
+            <span className="app-accent">
+              <T k="createRoomPage.titleLine2" />
+            </span>
           </>
         }
-        copy="Pick the game, set the limit and claim a name. The room code is generated when you create it — then you can drop it straight into the group chat."
+        copy={<T k="createRoomPage.copy" />}
       />
 
       <CreateRoomForm />

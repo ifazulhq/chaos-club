@@ -2,6 +2,8 @@
 
 import { Moon, Sun } from "lucide-react";
 
+import { useT } from "@/i18n/LocaleProvider";
+
 function toggleTheme() {
   const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
   const next = current === "light" ? "dark" : "light";
@@ -14,13 +16,15 @@ function toggleTheme() {
 }
 
 export function ThemeToggle() {
+  const t = useT();
+
   return (
     <button
       type="button"
       onClick={toggleTheme}
       className="app-icon-btn"
-      aria-label="Toggle color theme"
-      title="Toggle color theme"
+      aria-label={t("theme.toggle")}
+      title={t("theme.toggle")}
     >
       <Sun aria-hidden="true" className="theme-sun size-4" strokeWidth={1.8} />
       <Moon aria-hidden="true" className="theme-moon size-4" strokeWidth={1.8} />

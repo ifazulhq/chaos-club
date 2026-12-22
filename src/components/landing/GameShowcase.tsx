@@ -9,8 +9,10 @@ import { GameArt } from "@/components/landing/GameArt";
 import { GameDetailDialog } from "@/components/landing/GameDetailDialog";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { GAMES, GAME_COUNT_PADDED, GAME_COUNT_WORD, type Game } from "@/games/registry";
+import { useT } from "@/i18n/LocaleProvider";
 
 export function GameShowcase() {
+  const t = useT();
   const [selected, setSelected] = useState<Game | null>(null);
 
   return (
@@ -21,15 +23,15 @@ export function GameShowcase() {
         <div className="flex flex-wrap items-end justify-between gap-8">
           <Reveal>
             <SectionHeading
-              eyebrow="01 — The games"
+              eyebrow={t("showcase.eyebrow")}
               title={
                 <>
-                  {GAME_COUNT_WORD} ways to
+                  {t("showcase.titleLead", { count: GAME_COUNT_WORD })}
                   <br />
-                  expose your <span className="text-primary">friends.</span>
+                  <span className="text-primary">{t("showcase.titleAccent")}</span>
                 </>
               }
-              description="No filler rounds. Every game is built to start an argument, settle a score and give the group chat new material for weeks."
+              description={t("showcase.description")}
             />
           </Reveal>
 
@@ -37,9 +39,9 @@ export function GameShowcase() {
             <div className="games-stat">
               <span className="games-stat-value">{GAME_COUNT_PADDED}</span>
               <span className="games-stat-label">
-                games at launch
+                {t("showcase.statLine1")}
                 <br />
-                3–8 players each
+                {t("showcase.statLine2")}
               </span>
             </div>
           </Reveal>
@@ -76,7 +78,7 @@ export function GameShowcase() {
                       className="game-card-cta"
                       onClick={() => setSelected(game)}
                     >
-                      Explore game
+                      {t("showcase.explore")}
                       <ArrowUpRight
                         aria-hidden="true"
                         className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

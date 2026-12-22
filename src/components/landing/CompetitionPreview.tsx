@@ -7,23 +7,28 @@ import { CountUp } from "@/components/animations/CountUp";
 import { Reveal } from "@/components/animations/Reveal";
 import { Avatar } from "@/components/ui/Avatar";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { GAME_COUNT } from "@/games/registry";
+import { useT } from "@/i18n/LocaleProvider";
+import type { MessageKey } from "@/i18n/messages";
 import { CHAOS_EASE } from "@/lib/motion";
 
-const PLAYERS = [
-  { name: "Nova", tag: "Round leader", score: 1240, pct: 100, delta: "+320" },
-  { name: "Jules", tag: "Mind reader", score: 980, pct: 79, delta: "+180" },
-  { name: "Mika", tag: "Chaos agent", score: 760, pct: 61, delta: "+120" },
-  { name: "Theo", tag: "Wildcard", score: 540, pct: 44, delta: "+60" },
-] as const;
+const PLAYERS: readonly { name: string; tag: MessageKey; score: number; pct: number; delta: string }[] = [
+  { name: "Nova", tag: "competition.tag.leader", score: 1240, pct: 100, delta: "+320" },
+  { name: "Jules", tag: "competition.achievement.mindReader", score: 980, pct: 79, delta: "+180" },
+  { name: "Mika", tag: "competition.achievement.chaosAgent", score: 760, pct: 61, delta: "+120" },
+  { name: "Theo", tag: "competition.tag.wildcard", score: 540, pct: 44, delta: "+60" },
+];
 
 const STATS = [
-  { value: 4, label: "games at launch", icon: Sparkles, format: "pad" },
-  { value: 0, label: "sign-ups required", icon: Users, format: "pad" },
-  { value: 100, label: "server-counted points", icon: ShieldCheck, format: "percent" },
-  { value: 0, label: "downloads", icon: Wifi, format: "zero" },
+  { value: GAME_COUNT, label: "competition.stat.games", icon: Sparkles, format: "pad" },
+  { value: 0, label: "competition.stat.signups", icon: Users, format: "pad" },
+  { value: 100, label: "competition.stat.points", icon: ShieldCheck, format: "percent" },
+  { value: 0, label: "competition.stat.downloads", icon: Wifi, format: "zero" },
 ] as const;
 
 export function CompetitionPreview() {
+  const t = useT();
+
   return (
     <section id="competition" className="landing-section relative">
       <div className="section-glow section-glow--lime" aria-hidden="true" />
@@ -32,22 +37,22 @@ export function CompetitionPreview() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <Reveal>
             <SectionHeading
-              eyebrow="03 — The competition"
+              eyebrow={t("competition.eyebrow")}
               title={
                 <>
-                  Bragging rights,
+                  {t("competition.titleLead")}
                   <br />
-                  <span className="text-secondary">server-counted.</span>
+                  <span className="text-secondary">{t("competition.titleAccent")}</span>
                 </>
               }
-              description="Every round settles the argument. Points are validated by the server, never by the loudest person in the group chat."
+              description={t("competition.description")}
             />
           </Reveal>
 
           <Reveal delay={0.1}>
             <span className="demo-badge">
               <span className="demo-dot" aria-hidden="true" />
-              Demo preview · sample data
+              {t("competition.demoBadge")}
             </span>
           </Reveal>
         </div>
@@ -58,11 +63,11 @@ export function CompetitionPreview() {
               <div className="scoreboard-head">
                 <div>
                   <p className="mini-label">Most Likely To · Round 4 / 5</p>
-                  <h3 className="scoreboard-title">Who is taking this?</h3>
+                  <h3 className="scoreboard-title">{t("competition.scoreboardTitle")}</h3>
                 </div>
                 <div className="scoreboard-live">
                   <span className="live-dot" aria-hidden="true" />
-                  Live demo
+                  {t("competition.live")}
                 </div>
               </div>
 
@@ -76,7 +81,7 @@ export function CompetitionPreview() {
                     <Avatar name={player.name} index={index} />
                     <div className="score-identity">
                       <strong>{player.name}</strong>
-                      <span>{player.tag}</span>
+                      <span>{t(player.tag)}</span>
                     </div>
                     <div className="score-bar" aria-hidden="true">
                       <motion.span
@@ -99,10 +104,10 @@ export function CompetitionPreview() {
               </div>
 
               <div className="scoreboard-foot">
-                <span>4 players · 1 round left</span>
+                <span>{t("competition.foot")}</span>
                 <span className="scoreboard-verified">
                   <ShieldCheck className="size-3.5" aria-hidden="true" />
-                  Verified by the server
+                  {t("competition.verified")}
                 </span>
               </div>
             </div>
@@ -120,25 +125,25 @@ export function CompetitionPreview() {
                 <span className="winner-crown">
                   <Crown className="size-4" aria-hidden="true" />
                 </span>
-                <span className="mini-label">Round winner</span>
+                <span className="mini-label">{t("competition.winnerLabel")}</span>
               </div>
 
               <Avatar name="Nova" size="lg" className="winner-avatar" />
 
-              <h3 className="winner-title">Nova takes it.</h3>
+              <h3 className="winner-title">{t("competition.winnerTitle")}</h3>
               <p className="winner-caption">Most likely to become famous</p>
 
               <div className="winner-tags">
                 <span>
-                  <Trophy className="size-3" aria-hidden="true" /> +100 pts
+                  <Trophy className="size-3" aria-hidden="true" /> {t("competition.winnerPoints")}
                 </span>
-                <span>7 votes</span>
+                <span>{t("competition.winnerVotes")}</span>
               </div>
 
               <div className="achievement-list">
-                <span className="achievement">Mind reader</span>
-                <span className="achievement">Chaos agent</span>
-                <span className="achievement">Speed demon</span>
+                <span className="achievement">{t("competition.achievement.mindReader")}</span>
+                <span className="achievement">{t("competition.achievement.chaosAgent")}</span>
+                <span className="achievement">{t("competition.achievement.speedDemon")}</span>
               </div>
             </div>
           </Reveal>
@@ -164,13 +169,13 @@ export function CompetitionPreview() {
                     />
                   )}
                 </span>
-                <span className="stat-label">{stat.label}</span>
+                <span className="stat-label">{t(stat.label)}</span>
               </div>
             ))}
             <div className="stat-cell">
               <Users aria-hidden="true" className="stat-icon size-4" />
               <span className="stat-value">3–8</span>
-              <span className="stat-label">players per room</span>
+              <span className="stat-label">{t("competition.stat.players")}</span>
             </div>
           </div>
         </Reveal>
