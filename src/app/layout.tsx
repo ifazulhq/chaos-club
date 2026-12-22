@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
 
 import { AnalyticsTracker } from "@/components/analytics/AnalyticsTracker";
+import { PwaRegister } from "@/components/pwa/PwaRegister";
 import { SITE_URL } from "@/config/site";
 import { GAME_COUNT_WORD } from "@/games/registry";
 
@@ -35,6 +36,11 @@ export const metadata: Metadata = {
   description:
     "The ultimate playground for your group chat. Challenge your friends, expose their personalities and find out who actually deserves bragging rights.",
   applicationName: "CHAOS CLUB",
+  appleWebApp: {
+    capable: true,
+    title: "CHAOS CLUB",
+    statusBarStyle: "black-translucent",
+  },
   keywords: [
     "party games",
     "multiplayer games",
@@ -88,6 +94,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Suspense fallback={null}>
           <AnalyticsTracker />
         </Suspense>
+        <PwaRegister />
         {children}
         <noscript>
           <style>{`[data-reveal],.hero-word{opacity:1!important;transform:none!important}`}</style>
