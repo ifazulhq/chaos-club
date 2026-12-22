@@ -21,6 +21,8 @@ CHAOS CLUB is a server-authoritative multiplayer party game platform. Up to eigh
 | **Most Likely To**       | 4–8     | 8      | Vote for the most likely culprit; the most-voted takes the round.     |
 | **Guess the Friend**     | 3–8     | 6      | Anonymous answers, shuffled order, guess the author before exposure.  |
 | **Rapid Fire Trivia**    | 2–8     | 10     | Server-checked answers with a speed bonus for fast brains.            |
+| **Hot Takes**            | 3–8     | 8      | Agree or disagree with a spicy take, and back the room's majority.    |
+| **Superlatives**         | 4–8     | 8      | Vote for the friend most likely to own the ridiculous award.          |
 
 Round timers are owned by the server per game (submission / reveal / scoring / prep / countdown), and any phase fast-forwards the moment every player has locked in — no dead time waiting on a clock.
 
@@ -34,6 +36,10 @@ Final standings:
 
 ![Match complete screen with final standings](docs/screenshots/final.png)
 
+Shareable match recap (Phase 5):
+
+![Match recap page with standings, crew tag and share actions](docs/screenshots/phase-5/results-1440.png)
+
 ## Highlights
 
 - **Server-authoritative state machine** — `WAITING → STARTING → ROUND_SUBMISSION → ROUND_REVEAL → ROUND_SCORING → FINISHED`, advanced by the `tick_room` Postgres function with server-set deadlines.
@@ -41,7 +47,10 @@ Final standings:
 - **Realtime with an honest fallback** — Supabase Realtime Broadcast keeps every client in step; if the channel drops, a 5s snapshot poll, 2s tick and 15s heartbeat carry the room.
 - **Zero-trust scoring** — all points (majority bonuses, vote tallies, GTF guesses, trivia speed bonus) are computed in SQL. Clients never submit scores.
 - **Reconnect-friendly** — identity is a signed HttpOnly guest cookie; late joins, expiries and disconnects all resolve from the same snapshot.
-- **Defense in depth** — Postgres RLS per role, rate-limited room APIs, Zod-validated payloads, no secrets on the client.
+- **Recovery-key accounts** — claiming an account shows a 16-character key once; only a peppered HMAC is stored. Recovering on another device re-signs the same guest id, so lifetime stats, history and crews follow. No email, no password, no Supabase auth.
+- **Crews and leaderboards** — create or join a crew with a 6-character code, tag rooms with your crew before the first round, and track lifetime standings on the global board and per-crew boards.
+- **Shareable recap cards** — every finished match has a public `/results/[code]` page (nicknames and scores only, no guest ids, `noindex`) plus a generated 1200×630 Open Graph / Twitter card you can copy, share or download.
+- **Defense in depth** — Postgres RLS per role, rate-limited APIs, Zod-validated payloads, no secrets on the client.
 
 ## Tech stack
 
@@ -66,24 +75,34 @@ Scoring per game:
 - **Most Likely To** — 100 for the top-voted player + 25 for everyone who voted the winner.
 - **Guess the Friend** — 150 per correct guess + 25 for each correct guess of *your* answer.
 - **Rapid Fire Trivia** — 100 per correct answer + `round(50 × (1 − response_ms / 15000))` speed bonus.
+- **Hot Takes** — 50 for the vote + 100 for backing the majority.
+- **Superlatives** — 100 for the top-voted player + 25 for everyone who voted the winner.
 
 ## Project structure
 
 ```
 src/
 ├─ app/                  # App Router pages + API route handlers
-│  ├─ (app)/             # Landing, games, create/join, room lobby, /room/[code]/play
-│  └─ api/rooms/         # join, start, submissions, guesses, tick, heartbeat, cancel
+│  ├─ (app)/             # Landing, games, create/join, room lobby, /room/[code]/play,
+│  │                     # /crews, /leaderboard, /profile, /recover, /results/[code]
+│  └─ api/rooms/         # join, start, submissions, guesses, tick, heartbeat, cancel, crew
+│     api/account/       # claim, rotate, recover
+│     api/crews/         # create, join, leave, disband
+│     api/leaderboard/   # global and per-crew boards
 ├─ components/
 │  ├─ play/              # Round play UI + realtime sync hook per game
 │  ├─ room/              # Lobby, presence, lifecycle controls
-│  ├─ app/               # Forms, guest chip, identity fields
+│  ├─ app/               # Forms, guest chip, identity fields, crews, profile, recap actions
 │  └─ landing/           # Cinematic landing page
 ├─ lib/
 │  ├─ rooms/             # Room service, context, snapshot types
+│  ├─ accounts/          # Recovery-key hashing + account service
+│  ├─ crews/             # Crews, leaderboard and room-tag service
+│  ├─ recaps/            # Match recap schema, service and formatting
 │  ├─ supabase/          # Browser + server (service-role) clients
 │  └─ realtime/          # Broadcast helpers
 └─ config/               # Game catalogue
+assets/fonts/            # OFL display fonts read only by the recap OG image route
 supabase/migrations/     # Schema, engine functions, RLS, seeded prompts
 docs/screenshots/        # Live deployment captures used in this README
 docs/ASSETS.md           # Font, icon and artwork license inventory
@@ -109,9 +128,11 @@ Configure `.env.local` (copy from `.env.example`):
 | Variable                    | Notes                                                              |
 | --------------------------- | ------------------------------------------------------------------ |
 | `GUEST_COOKIE_SECRET`       | Any 32+ character random string. Never commit.                     |
+| `ACCOUNT_RECOVERY_PEPPER`   | 32+ character random string. Must match across every environment sharing the database, or keys claimed on one deploy won't recover on another. Never commit. |
 | `NEXT_PUBLIC_SUPABASE_URL`  | `http://127.0.0.1:54321` locally, or your `*.supabase.co` project. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | From `npx supabase status` / project API settings.             |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only. Never expose to the browser.                          |
+| `NEXT_PUBLIC_SITE_URL`      | Optional; canonical origin for metadata and OG cards (defaults to the production URL). |
 
 Generate a cookie secret with:
 
@@ -134,7 +155,7 @@ npm run dev   # http://localhost:3000
 | `npm run start`    | Serve the production build                      |
 | `npm run lint`     | ESLint                                          |
 | `npm run typecheck`| TypeScript type-check                           |
-| `npm run test:e2e` | Playwright landing checks (set `PLAYWRIGHT_BASE_URL` to test a preview) |
+| `npm run test:e2e` | Playwright end-to-end suites (set `PLAYWRIGHT_BASE_URL` to test a preview or production) |
 
 ## Deployment
 
@@ -148,7 +169,7 @@ The live deployment runs on Vercel with a hosted Supabase project.
    npx supabase db push --remote
    ```
 
-2. **Hosting** — create the env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GUEST_COOKIE_SECRET`) and deploy:
+2. **Hosting** — create the env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GUEST_COOKIE_SECRET`, `ACCOUNT_RECOVERY_PEPPER`, `NEXT_PUBLIC_SITE_URL`) and deploy:
 
    ```bash
    npx vercel link
@@ -159,6 +180,8 @@ The live deployment runs on Vercel with a hosted Supabase project.
 
 ## Notes
 
-- No accounts — guests are identified by a signed HttpOnly cookie holding nickname and avatar.
+- Guests are identified by a signed HttpOnly cookie holding nickname and avatar; there are no passwords or emails. Claiming a recovery key is the only way to make a guest portable across browsers.
+- The recovery key is shown once and stored only as a peppered HMAC-SHA256 digest. Account, crew and recap endpoints never return key material or other players' guest ids.
+- Recap cards read their display fonts from `assets/fonts/` at request time in the OG route only; they are never served as web fonts. See [docs/ASSETS.md](docs/ASSETS.md).
 - If every client disconnects mid-round, the clock pauses; the next tick fast-forwards the room when someone returns.
 - Verified end-to-end with multi-browser Puppeteer matches against both local Supabase and the production deployment.
