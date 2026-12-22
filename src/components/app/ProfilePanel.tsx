@@ -545,26 +545,38 @@ export function ProfilePanel() {
                   Your people.
                 </h2>
               </div>
+              <Link href="/crews" className="app-btn app-btn-ghost app-btn-sm">
+                All crews
+                <ArrowUpRight aria-hidden="true" className="size-4" />
+              </Link>
             </div>
 
             {crews.length === 0 ? (
-              <p className="profile-empty">
-                No crews yet. Crews keep a shared leaderboard for the group chat you actually play
-                with.
-              </p>
+              <div className="profile-empty">
+                <p>
+                  No crews yet. Crews keep a shared leaderboard for the group chat you actually play
+                  with.
+                </p>
+                <Link href="/crews" className="app-btn app-btn-primary app-btn-sm">
+                  Start or join a crew
+                </Link>
+              </div>
             ) : (
               <ul className="profile-crews">
                 {crews.map((crew) => (
-                  <li key={crew.code} className="profile-crew">
-                    <Avatar name={crew.name} index={avatarIndex(crew.emblem)} size="sm" />
-                    <div className="profile-crew-body">
-                      <p className="profile-crew-name">{crew.name}</p>
-                      <p className="profile-match-meta">
-                        {crew.code} · {crew.memberCount}{" "}
-                        {crew.memberCount === 1 ? "member" : "members"}
-                      </p>
-                    </div>
-                    <span className="app-chip">{crew.role.toUpperCase()}</span>
+                  <li key={crew.code}>
+                    <Link href={`/crews/${crew.code}`} className="profile-crew">
+                      <Avatar name={crew.name} index={avatarIndex(crew.emblem)} size="sm" />
+                      <span className="profile-crew-body">
+                        <span className="profile-crew-name">{crew.name}</span>
+                        <span className="profile-match-meta">
+                          {crew.code} · {crew.memberCount}{" "}
+                          {crew.memberCount === 1 ? "member" : "members"}
+                        </span>
+                      </span>
+                      <span className="app-chip">{crew.role.toUpperCase()}</span>
+                      <ArrowUpRight aria-hidden="true" className="size-4" />
+                    </Link>
                   </li>
                 ))}
               </ul>
