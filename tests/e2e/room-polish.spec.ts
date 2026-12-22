@@ -273,8 +273,11 @@ test.describe("in-room polish", () => {
         "no stored preference means muted",
       ).toBeNull();
 
-      await toggle.click();
-      await expect(toggle).toHaveAttribute("aria-pressed", "true");
+      // SSR markup paints before hydration; a click that lands early is lost, so retry until React handles it.
+      await expect(async () => {
+        if ((await toggle.getAttribute("aria-pressed")) !== "true") await toggle.click();
+        await expect(toggle).toHaveAttribute("aria-pressed", "true", { timeout: 1000 });
+      }).toPass({ timeout: 15_000 });
       expect(await page.evaluate(() => localStorage.getItem("chaos-sound"))).toBe("on");
 
       await page.reload({ waitUntil: "domcontentloaded" });
