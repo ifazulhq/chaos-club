@@ -95,6 +95,19 @@ function trackErrors(page: Page): string[] {
   return errors;
 }
 
+async function submitRecoveryKey(page: Page, key: string) {
+  const input = page.locator("#recovery-key");
+  const counter = page.locator(".app-code-status");
+  // The form is server-rendered; input events before hydration are lost and a click falls
+  // through to a native GET submit, so retry until React's character counter reacts.
+  await expect(async () => {
+    await input.fill("");
+    await input.fill(key);
+    await expect(counter).toContainText("Key looks complete.", { timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Recover profile" }).click();
+}
+
 const stamp = Date.now().toString().slice(-4);
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
@@ -225,8 +238,7 @@ test("profile claim, recover and key rotation work in the browser", async ({ bro
     const recoverPage = await recover.newPage();
     const recoverErrors = trackErrors(recoverPage);
     await recoverPage.goto("/recover", { waitUntil: "domcontentloaded" });
-    await recoverPage.locator("#recovery-key").fill(rotatedShown);
-    await recoverPage.getByRole("button", { name: "Recover profile" }).click();
+    await submitRecoveryKey(recoverPage, rotatedShown);
     await recoverPage.waitForURL("**/profile", { timeout: 20_000 });
     await expect(recoverPage.locator(".profile-identity-name")).toHaveText(player.nickname);
     await expect(recoverPage.locator(".profile-status-chip")).toContainText("KEY SAVED");
@@ -235,8 +247,7 @@ test("profile claim, recover and key rotation work in the browser", async ({ bro
     // The rotated-away key is rejected with the friendly notice.
     const stalePage = await stale.newPage();
     await stalePage.goto("/recover", { waitUntil: "domcontentloaded" });
-    await stalePage.locator("#recovery-key").fill(shown);
-    await stalePage.getByRole("button", { name: "Recover profile" }).click();
+    await submitRecoveryKey(stalePage, shown);
     await expect(stalePage.locator(".app-notice--error")).toBeVisible({ timeout: 15_000 });
     await expect(stalePage.locator(".app-notice-title")).toContainText("KEY NOT RECOGNISED");
   } finally {
