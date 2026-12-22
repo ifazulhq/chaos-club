@@ -11,6 +11,7 @@ import { GameIcon } from "@/components/app/GameIcon";
 import { useGuest } from "@/components/app/GuestProvider";
 import { IdentityFields } from "@/components/app/IdentityFields";
 import { GAMES, getGame } from "@/games/registry";
+import type { GuestCrew } from "@/lib/accounts/types";
 import { cn } from "@/lib/utils";
 import { createRoomSchema, type CreateRoomInput } from "@/lib/validation";
 
@@ -25,6 +26,9 @@ export function CreateRoomForm() {
   const router = useRouter();
   const { guest, save } = useGuest();
   const [status, setStatus] = useState<SubmitStatus>(null);
+  const [crewState, setCrewState] = useState<{ guestId: string; crews: GuestCrew[] } | null>(
+    null,
+  );
 
   const {
     register,
@@ -39,6 +43,7 @@ export function CreateRoomForm() {
       avatar: "violet",
       game: "would-you-rather",
       maxPlayers: 8,
+      crewCode: "",
     },
   });
 
@@ -46,12 +51,44 @@ export function CreateRoomForm() {
   const avatar = useWatch({ control, name: "avatar" });
   const gameSlug = useWatch({ control, name: "game" });
   const maxPlayers = useWatch({ control, name: "maxPlayers" });
+  const crewCode = useWatch({ control, name: "crewCode" });
   const game = getGame(gameSlug) ?? GAMES[0];
+  const crews = crewState && guest && crewState.guestId === guest.id ? crewState.crews : [];
+  const selectedCrew = crews.find((crew) => crew.code === crewCode) ?? null;
 
   useEffect(() => {
     if (!guest) return;
     setValue("nickname", guest.nickname);
     setValue("avatar", guest.avatar);
+  }, [guest, setValue]);
+
+  useEffect(() => {
+    if (!guest) return;
+
+    let active = true;
+    const requestedRaw = new URLSearchParams(window.location.search).get("crew");
+    const requested = requestedRaw?.trim().toUpperCase() || null;
+
+    fetch("/api/account", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return null;
+        return (await response.json().catch(() => null)) as {
+          history?: { crews?: GuestCrew[] };
+        } | null;
+      })
+      .then((payload) => {
+        if (!active || !payload?.history?.crews) return;
+        setCrewState({ guestId: guest.id, crews: payload.history.crews });
+        if (requested) {
+          const match = payload.history.crews.find((crew) => crew.code === requested);
+          if (match) setValue("crewCode", match.code);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      active = false;
+    };
   }, [guest, setValue]);
 
   useEffect(() => {
@@ -84,7 +121,11 @@ export function CreateRoomForm() {
       const response = await fetch("/api/rooms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ game: values.game, maxPlayers: values.maxPlayers }),
+        body: JSON.stringify({
+          game: values.game,
+          maxPlayers: values.maxPlayers,
+          ...(values.crewCode?.trim() ? { crewCode: values.crewCode.trim() } : {}),
+        }),
       });
       const data = (await response.json().catch(() => null)) as {
         roomCode?: string;
@@ -193,6 +234,27 @@ export function CreateRoomForm() {
           />
         </div>
 
+        {crews.length > 0 && (
+          <div className="app-field">
+            <label className="app-label" htmlFor="crew">
+              <span className="app-label-index">04</span> Play for a crew
+            </label>
+            <select id="crew" className="app-input app-select" {...register("crewCode")}>
+              <option value="">No crew — solo chaos</option>
+              {crews.map((crew) => (
+                <option key={crew.code} value={crew.code}>
+                  {crew.name} · {crew.code}
+                </option>
+              ))}
+            </select>
+            <p className="app-hint">
+              {selectedCrew
+                ? `Finished matches tag ${selectedCrew.name} and count toward its board.`
+                : "Untagged rooms still count on the global board."}
+            </p>
+          </div>
+        )}
+
         {status && (
           <FormNotice tone={status.tone} title={status.title}>
             <p>{status.message}</p>
@@ -251,6 +313,12 @@ export function CreateRoomForm() {
             <dt>Duration</dt>
             <dd>{game.duration}</dd>
           </div>
+          {selectedCrew && (
+            <div>
+              <dt>Crew</dt>
+              <dd>{selectedCrew.name}</dd>
+            </div>
+          )}
           <div>
             <dt>Room code</dt>
             <dd>Generated on create</dd>
