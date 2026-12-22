@@ -417,6 +417,23 @@ export function RoomLobby({ initialSnapshot }: { initialSnapshot: RoomSnapshot }
                 {game.name.toUpperCase()} · {meta.label.toUpperCase()}
               </p>
               <h1 className="room-code">{current.code}</h1>
+              {current.crew && (
+                <Link
+                  href={`/crews/${current.crew.code}`}
+                  className="room-crew-chip"
+                  aria-label={`Crew ${current.crew.name}`}
+                >
+                  <Avatar
+                    name={current.crew.name}
+                    index={avatarIndex(current.crew.emblem)}
+                    size="sm"
+                  />
+                  <span className="room-crew-chip-body">
+                    <span className="room-crew-chip-label">CREW</span>
+                    <span className="room-crew-chip-name">{current.crew.name}</span>
+                  </span>
+                </Link>
+              )}
             </div>
           </div>
           <p className="app-lede">{meta.hint}</p>
@@ -624,6 +641,12 @@ export function RoomLobby({ initialSnapshot }: { initialSnapshot: RoomSnapshot }
                 <dt>Reveal</dt>
                 <dd>{snapshot.rules.revealSeconds}s</dd>
               </div>
+              {current.crew && (
+                <div>
+                  <dt>Crew</dt>
+                  <dd>{current.crew.name}</dd>
+                </div>
+              )}
             </dl>
 
             <p className="app-build-note">

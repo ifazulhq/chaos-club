@@ -175,6 +175,18 @@ export async function cancelRoom(roomId: string, guestId: string) {
   return parse(roomChangedResultSchema, data);
 }
 
+export async function tagRoomCrew(roomId: string, guestId: string, crewId: string | null) {
+  ensureBackend();
+  const { data, error } = await supabaseAdmin().rpc("tag_room_crew", {
+    p_room: roomId,
+    p_guest: guestId,
+    // p_crew is nullable in SQL; the generated RPC types only describe `string`.
+    p_crew: crewId as string,
+  });
+  if (error) throw roomErrorFrom(error);
+  return parse(roomResultSchema, data);
+}
+
 export async function rematchRoom(roomId: string, guestId: string) {
   ensureBackend();
   const snapshot = await getRoomSnapshot(roomId, guestId);
@@ -195,12 +207,21 @@ export async function rematchRoom(roomId: string, guestId: string) {
     maxPlayers: snapshot.room.maxPlayers,
   });
 
+  let signal = created.signal;
+  if (snapshot.room.crewId) {
+    try {
+      signal = signalFromResult(await tagRoomCrew(created.id, guestId, snapshot.room.crewId));
+    } catch {
+      // The crew may have been disbanded since the final whistle; the rematch still runs untagged.
+    }
+  }
+
   for (const player of snapshot.players) {
     if (player.guestId === guestId) continue;
     await joinRoomForGuest({ guestId: player.guestId, code: created.code });
   }
 
-  return { code: created.code, signal: created.signal };
+  return { code: created.code, signal };
 }
 
 export async function submitAnswer(

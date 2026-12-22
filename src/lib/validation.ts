@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { AVATAR_IDS } from "@/config/avatars";
 import { GAME_SLUGS, getGame, requireGame } from "@/games/registry";
+import { optionalCrewCodeSchema } from "@/lib/crews/types";
 import type { GameSlug } from "@/lib/rooms/types";
 
 const nickname = z
@@ -36,7 +37,11 @@ export const roomSetupSchema = z
     }
   });
 
-export const createRoomSchema = roomSetupSchema.and(profileSchema);
+export const createRoomRequestSchema = roomSetupSchema.and(
+  z.object({ crewCode: optionalCrewCodeSchema }),
+);
+
+export const createRoomSchema = createRoomRequestSchema.and(profileSchema);
 
 export const joinRoomSchema = z.object({
   code: z

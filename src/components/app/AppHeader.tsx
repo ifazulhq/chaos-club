@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/games", label: "Games" },
+  { href: "/leaderboard", label: "Leaderboard" },
+  { href: "/crews", label: "Crews" },
   { href: "/how-to-play", label: "How to play" },
 ] as const;
 
