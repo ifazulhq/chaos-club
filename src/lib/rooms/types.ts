@@ -65,6 +65,22 @@ export const roomRoundSchema = z.object({
   openedAt: z.string(),
   submissionDeadlineAt: z.string(),
   revealDeadlineAt: z.string().nullable(),
+  engine: z.string(),
+  sourceSlug: z.string(),
+  drawerGuestId: z.uuid().nullable(),
+});
+
+export const drawStrokeSchema = z.object({
+  c: z.number().int().min(0).max(7),
+  w: z.number(),
+  p: z.array(z.tuple([z.number(), z.number()])),
+});
+
+export const roomTextGuessSchema = z.object({
+  guesserGuestId: z.uuid(),
+  text: z.string(),
+  correct: z.boolean(),
+  createdAt: z.string(),
 });
 
 export const roomSubmissionSchema = z.object({
@@ -113,6 +129,8 @@ export const roomSnapshotSchema = z.object({
   guesses: z.array(roomGuessSchema),
   tally: z.record(z.string(), z.number()).nullable(),
   scores: z.array(roomScoreSchema),
+  drawing: z.array(drawStrokeSchema).nullable(),
+  textGuesses: z.array(roomTextGuessSchema),
   canStart: z.boolean(),
   rules: roomRulesSchema,
 });
@@ -139,3 +157,5 @@ export type RoomRound = z.infer<typeof roomRoundSchema>;
 export type RoomOption = z.infer<typeof roomOptionSchema>;
 export type RoomGuess = z.infer<typeof roomGuessSchema>;
 export type RoomScore = z.infer<typeof roomScoreSchema>;
+export type DrawStroke = z.infer<typeof drawStrokeSchema>;
+export type RoomTextGuess = z.infer<typeof roomTextGuessSchema>;

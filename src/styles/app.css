@@ -5108,3 +5108,432 @@ a.profile-crew:hover {
     transition: none;
   }
 }
+
+/* Draw and Guess */
+
+.draw-prompt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.draw-secret {
+  display: grid;
+  gap: 0.15rem;
+  border: 1px solid color-mix(in srgb, var(--color-game-draw) 45%, var(--app-line));
+  border-radius: 1.1rem;
+  background: color-mix(in srgb, var(--color-game-draw) 10%, transparent);
+  padding: 0.7rem 1rem;
+}
+
+.draw-secret-label {
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+}
+
+.draw-secret-word {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: capitalize;
+  color: var(--app-fg);
+}
+
+.draw-secret-meta {
+  font-size: 0.72rem;
+  color: var(--app-muted);
+}
+
+.draw-board {
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  margin: 1.25rem auto 0;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border: 1px solid var(--app-line-strong);
+  border-radius: 1.4rem;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(146, 112, 255, 0.07), transparent 55%),
+    #f8f7fd;
+  box-shadow: var(--app-shadow);
+  touch-action: none;
+}
+
+.draw-board--static {
+  max-width: none;
+  margin-top: 1.25rem;
+}
+
+.draw-board--sealed {
+  max-width: 24rem;
+}
+
+.draw-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.draw-svg--live {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.draw-svg--live.is-busy {
+  cursor: progress;
+}
+
+.draw-board-hint {
+  position: absolute;
+  inset: auto 0 1.1rem;
+  padding-inline: 1rem;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #6b6780;
+  pointer-events: none;
+}
+
+.draw-empty {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #6b6780;
+}
+
+.draw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1rem;
+}
+
+.draw-tools-group {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.draw-tools-group--end {
+  margin-left: auto;
+}
+
+.draw-swatch {
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--app-line-strong);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.draw-swatch.is-active {
+  box-shadow: 0 0 0 2px var(--app-panel), 0 0 0 4px var(--app-accent);
+  transform: scale(1.08);
+}
+
+.draw-width {
+  display: inline-grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  place-items: center;
+  border: 1px solid var(--app-line);
+  border-radius: 0.7rem;
+  background: var(--app-panel-2);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.draw-width.is-active {
+  border-color: var(--app-accent);
+  background: color-mix(in srgb, var(--app-accent) 16%, transparent);
+}
+
+.draw-width-dot {
+  border-radius: 999px;
+  background: var(--app-fg);
+}
+
+.draw-tool-btn {
+  display: inline-flex;
+  height: 2.1rem;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--app-line);
+  border-radius: 999px;
+  background: var(--app-panel-2);
+  padding-inline: 0.8rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--app-fg);
+  transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.draw-tool-btn:hover:not(:disabled) {
+  border-color: var(--app-accent);
+}
+
+.draw-tool-btn:disabled,
+.draw-width:disabled,
+.draw-swatch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.draw-actions {
+  justify-content: space-between;
+}
+
+.draw-actions .play-hint {
+  margin: 0;
+}
+
+.draw-wait {
+  gap: 0.5rem;
+}
+
+.draw-wait .play-question {
+  margin-top: 0.2rem;
+}
+
+.draw-hints {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.draw-blanks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.draw-blanks i {
+  display: inline-block;
+  width: 1.05rem;
+  height: 1.35rem;
+  border-bottom: 2px solid var(--app-line-strong);
+  border-radius: 2px;
+}
+
+.draw-reveal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.draw-reveal-grid .draw-board {
+  max-width: none;
+  margin-top: 0;
+}
+
+.draw-side {
+  display: grid;
+  min-width: 0;
+  gap: 0.7rem;
+  align-content: start;
+}
+
+.draw-wordbar {
+  display: grid;
+  gap: 0.3rem;
+  border: 1px solid var(--app-line);
+  border-radius: 1.1rem;
+  background: var(--app-panel-2);
+  padding: 0.85rem 1rem;
+}
+
+.draw-word {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: capitalize;
+  color: var(--app-fg);
+}
+
+.draw-wordbar .draw-blanks {
+  justify-content: flex-start;
+}
+
+.draw-word-meta {
+  font-size: 0.72rem;
+  color: var(--app-muted);
+}
+
+.draw-guess-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.draw-guess-input {
+  flex: 1;
+  min-width: 0;
+  height: 3.15rem;
+  border: 1px solid var(--app-line-strong);
+  border-radius: 999px;
+  background: var(--app-input);
+  padding-inline: 1.1rem;
+  font-size: 0.9rem;
+  color: var(--app-fg);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.draw-guess-input:focus {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent) 22%, transparent);
+}
+
+.draw-guess-input::placeholder {
+  color: var(--app-muted);
+}
+
+.draw-send {
+  flex-shrink: 0;
+  padding-inline: 1.1rem;
+}
+
+.draw-solved,
+.draw-artist-note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 1rem;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.draw-solved {
+  border: 1px solid color-mix(in srgb, var(--app-lime) 45%, var(--app-line));
+  background: color-mix(in srgb, var(--app-lime) 10%, transparent);
+  color: var(--app-lime);
+}
+
+.draw-artist-note {
+  border: 1px dashed var(--app-line-strong);
+  color: var(--app-muted);
+}
+
+.draw-feed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.2rem;
+}
+
+.draw-feed-count {
+  font-size: 0.7rem;
+  color: var(--app-muted);
+}
+
+.draw-feed {
+  display: grid;
+  gap: 0.35rem;
+  max-height: 17rem;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+
+.draw-feed-empty {
+  font-size: 0.8rem;
+  color: var(--app-muted);
+}
+
+.draw-feed-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  border: 1px solid var(--app-line);
+  border-radius: 999px;
+  background: var(--app-panel-2);
+  padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+}
+
+.draw-feed-item.is-correct {
+  border-color: color-mix(in srgb, var(--app-lime) 50%, var(--app-line));
+  background: color-mix(in srgb, var(--app-lime) 8%, var(--app-panel-2));
+}
+
+.draw-feed-name {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--app-fg);
+}
+
+.draw-feed-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  color: var(--app-muted);
+}
+
+.draw-feed-item.is-correct .draw-feed-text {
+  color: var(--app-fg);
+}
+
+.draw-feed-mark {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.draw-feed-mark.is-correct {
+  color: var(--app-lime);
+}
+
+.draw-feed-mark.is-wrong {
+  color: var(--app-muted);
+  opacity: 0.6;
+}
+
+.draw-foot-hint {
+  display: block;
+  margin-top: 1.1rem;
+}
+
+@media (max-width: 860px) {
+  .draw-reveal-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .draw-reveal-grid .draw-board {
+    max-width: 28rem;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .draw-tools-group--end {
+    margin-left: 0;
+  }
+
+  .draw-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .draw-send {
+    padding-inline: 0.9rem;
+  }
+}

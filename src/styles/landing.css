@@ -2742,3 +2742,56 @@ html[data-theme="light"] body:has(.landing) {
     transform: none !important;
   }
 }
+
+/* Draw and Guess art */
+
+.art--draw .draw-art-stage {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 0.9rem;
+}
+
+.draw-art-canvas {
+  width: 100%;
+  height: 100%;
+  max-height: 11.5rem;
+  border-radius: 0.9rem;
+  background: #f8f7fd;
+  padding: 0.4rem;
+}
+
+.draw-art-guesses {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: end;
+}
+
+.draw-art-bubble {
+  border: 1px solid rgba(244, 241, 250, 0.14);
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.draw-art-bubble--wrong {
+  background: rgba(244, 241, 250, 0.05);
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.draw-art-bubble--right {
+  border-color: rgba(196, 241, 107, 0.5);
+  background: rgba(196, 241, 107, 0.16);
+  color: var(--color-highlight);
+}
+
+.draw-art-note {
+  margin-top: 0.7rem;
+  font-size: 0.68rem;
+  color: var(--color-muted);
+}

@@ -6,6 +6,7 @@ import type {
   AnswerViewProps,
   GuessHandler,
   RevealViewProps,
+  TextGuessHandler,
 } from "@/components/play/types";
 
 export const GAME_SLUGS = [
@@ -15,17 +16,19 @@ export const GAME_SLUGS = [
   "rapid-fire-trivia",
   "hot-takes",
   "superlatives",
+  "draw-and-guess",
 ] as const;
 
 export type GameSlug = (typeof GAME_SLUGS)[number];
 
 export type GameTone = "violet" | "coral" | "lime";
-export type GameArt = "wyr" | "mlt" | "gtf" | "trivia" | "hottakes" | "superlatives";
-export type GameEngine = "binary-vote" | "player-vote" | "author-guess" | "trivia";
+export type GameArt = "wyr" | "mlt" | "gtf" | "trivia" | "hottakes" | "superlatives" | "draw";
+export type GameEngine = "binary-vote" | "player-vote" | "author-guess" | "trivia" | "draw-guess";
 
 /** Per-game overrides for the shared stage chrome copy. */
 export type GamePhaseCopy = {
   submissionTitle: string;
+  submissionLabel?: string;
   revealLabel: string;
   revealTitle: string;
 };
@@ -37,7 +40,9 @@ export type GameScoring = {
 
 export type GameComponents = {
   Prompt: ComponentType<AnswerViewProps>;
-  Reveal: ComponentType<RevealViewProps & { onGuess: GuessHandler }>;
+  Reveal: ComponentType<
+    RevealViewProps & { onGuess: GuessHandler; onTextGuess: TextGuessHandler }
+  >;
   Preview: ComponentType;
 };
 

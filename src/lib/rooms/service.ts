@@ -45,6 +45,16 @@ const submitGuessResultSchema = z.object({
   }),
   duplicate: z.boolean(),
 });
+const submitDrawGuessResultSchema = z.object({
+  guess: z.object({
+    text: z.string(),
+    normalized: z.string(),
+    correct: z.boolean(),
+    responseMs: z.number(),
+    createdAt: z.string(),
+  }),
+  duplicate: z.boolean(),
+});
 
 export type RoomSignal = {
   id: string;
@@ -254,6 +264,21 @@ export async function submitGuess(input: {
   });
   if (error) throw roomErrorFrom(error);
   return parse(submitGuessResultSchema, data);
+}
+
+export async function submitDrawGuess(input: {
+  roomId: string;
+  guestId: string;
+  guess: string;
+}) {
+  ensureBackend();
+  const { data, error } = await supabaseAdmin().rpc("submit_draw_guess", {
+    p_room: input.roomId,
+    p_guest: input.guestId,
+    p_guess: input.guess,
+  });
+  if (error) throw roomErrorFrom(error);
+  return parse(submitDrawGuessResultSchema, data);
 }
 
 export async function heartbeat(roomId: string, guestId: string) {
