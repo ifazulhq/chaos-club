@@ -31,10 +31,18 @@ export const roomPlayerSchema = z.object({
   joinedAt: z.string(),
 });
 
+export const roomCrewSchema = z.object({
+  code: z.string(),
+  name: z.string(),
+  emblem: avatarIdSchema,
+});
+
 export const roomSchema = z.object({
   id: z.uuid(),
   code: z.string(),
   gameSlug: gameSlugSchema,
+  crewId: z.uuid().nullable(),
+  crew: roomCrewSchema.nullable(),
   status: roomStatusSchema,
   hostGuestId: z.uuid(),
   minPlayers: z.number(),

@@ -18,7 +18,7 @@ const DEFINITIONS: Record<string, ErrorDefinition> = {
   ROOM_NOT_WAITING: { status: 409, code: "ROOM_NOT_WAITING", message: "That room is already in progress." },
   ROOM_NOT_FINISHED: { status: 409, code: "ROOM_NOT_FINISHED", message: "A rematch is available once the match finishes." },
   NOT_HOST: { status: 403, code: "NOT_HOST", message: "Only the host can do that." },
-  NOT_MEMBER: { status: 403, code: "NOT_MEMBER", message: "You're not in this room." },
+  NOT_MEMBER: { status: 403, code: "NOT_MEMBER", message: "You're not part of that room or crew." },
   NOT_ENOUGH_PLAYERS: {
     status: 409,
     code: "NOT_ENOUGH_PLAYERS",
@@ -74,6 +74,46 @@ const DEFINITIONS: Record<string, ErrorDefinition> = {
     status: 422,
     code: "INVALID_RECOVERY_KEY",
     message: "Recovery keys are 16 letters or numbers.",
+  },
+  CREW_NOT_FOUND: {
+    status: 404,
+    code: "CREW_NOT_FOUND",
+    message: "That crew doesn't exist.",
+  },
+  CREW_FULL: {
+    status: 409,
+    code: "CREW_FULL",
+    message: "That crew is full.",
+  },
+  NOT_OWNER: {
+    status: 403,
+    code: "NOT_OWNER",
+    message: "Only the crew owner can do that.",
+  },
+  OWNER_CANNOT_LEAVE: {
+    status: 409,
+    code: "OWNER_CANNOT_LEAVE",
+    message: "Owners can't leave their own crew. Disband it instead.",
+  },
+  INVALID_CREW_NAME: {
+    status: 422,
+    code: "INVALID_CREW_NAME",
+    message: "Crew names are 3 to 24 characters.",
+  },
+  INVALID_EMBLEM: {
+    status: 422,
+    code: "INVALID_EMBLEM",
+    message: "Pick one of the available emblems.",
+  },
+  INVALID_CREW_CODE: {
+    status: 422,
+    code: "INVALID_CREW_CODE",
+    message: "Crew codes are 6 letters or numbers.",
+  },
+  INVALID_SCOPE: {
+    status: 422,
+    code: "INVALID_SCOPE",
+    message: "That leaderboard scope doesn't exist.",
   },
 };
 
