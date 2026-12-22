@@ -5537,3 +5537,168 @@ a.profile-crew:hover {
     padding-inline: 0.9rem;
   }
 }
+
+/* Chaos Roulette */
+
+.roulette-round {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.roulette-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  border: 1px solid
+    color-mix(in srgb, var(--roulette-accent, var(--color-game-roulette)) 42%, var(--app-line));
+  border-radius: 1.2rem;
+  padding: 0.7rem 1rem;
+  background:
+    radial-gradient(
+      130% 180% at 0% 0%,
+      color-mix(in srgb, var(--roulette-accent, var(--color-game-roulette)) 18%, transparent),
+      transparent 62%
+    ),
+    var(--app-panel);
+}
+
+.roulette-banner[data-mode="would-you-rather"] {
+  --roulette-accent: var(--color-game-wyr);
+}
+
+.roulette-banner[data-mode="hot-takes"] {
+  --roulette-accent: var(--color-game-hottakes);
+}
+
+.roulette-banner[data-mode="superlatives"] {
+  --roulette-accent: var(--color-game-superlatives);
+}
+
+.roulette-banner[data-mode="rapid-fire-trivia"] {
+  --roulette-accent: var(--color-game-trivia);
+}
+
+.roulette-wheel {
+  position: relative;
+  display: grid;
+  width: 2.9rem;
+  height: 2.9rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+}
+
+.roulette-wheel::before {
+  content: "";
+  position: absolute;
+  top: -0.3rem;
+  left: 50%;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  border-inline: 0.38rem solid transparent;
+  border-top: 0.62rem solid var(--app-fg);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
+}
+
+.roulette-wheel-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: conic-gradient(
+    var(--color-game-wyr) 0 25%,
+    var(--color-game-hottakes) 0 50%,
+    var(--color-game-superlatives) 0 75%,
+    var(--color-game-trivia) 0 100%
+  );
+  box-shadow:
+    inset 0 0 0 2px rgba(17, 17, 27, 0.55),
+    0 0 0 1px var(--app-line-strong);
+}
+
+.roulette-wheel-disc::after {
+  content: "";
+  position: absolute;
+  inset: 34%;
+  border-radius: 999px;
+  background: var(--app-panel);
+  box-shadow: inset 0 0 0 2px
+    color-mix(in srgb, var(--roulette-accent, var(--color-game-roulette)) 70%, transparent);
+}
+
+.roulette-wheel.is-spinning .roulette-wheel-disc {
+  animation: roulette-wheel-spin 0.95s cubic-bezier(0.16, 0.72, 0.24, 1) both;
+}
+
+@keyframes roulette-wheel-spin {
+  from {
+    transform: rotate(-810deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.roulette-banner-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+.roulette-banner-label {
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+}
+
+.roulette-banner-title {
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--roulette-accent, var(--color-game-roulette));
+}
+
+.roulette-banner-tag {
+  margin-left: auto;
+  font-size: 0.72rem;
+  text-align: right;
+  color: var(--app-muted);
+}
+
+.roulette-banner--compact {
+  padding: 0.55rem 0.85rem;
+  border-radius: 1rem;
+}
+
+.roulette-banner--compact .roulette-wheel {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+
+.roulette-banner--compact .roulette-wheel::before {
+  top: -0.22rem;
+  border-inline-width: 0.28rem;
+  border-top-width: 0.46rem;
+}
+
+.roulette-banner--compact .roulette-banner-title {
+  font-size: 0.9rem;
+}
+
+@media (max-width: 560px) {
+  .roulette-banner-tag {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roulette-wheel.is-spinning .roulette-wheel-disc {
+    animation: none;
+  }
+}

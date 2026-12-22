@@ -17,13 +17,28 @@ export const GAME_SLUGS = [
   "hot-takes",
   "superlatives",
   "draw-and-guess",
+  "chaos-roulette",
 ] as const;
 
 export type GameSlug = (typeof GAME_SLUGS)[number];
 
 export type GameTone = "violet" | "coral" | "lime";
-export type GameArt = "wyr" | "mlt" | "gtf" | "trivia" | "hottakes" | "superlatives" | "draw";
-export type GameEngine = "binary-vote" | "player-vote" | "author-guess" | "trivia" | "draw-guess";
+export type GameArt =
+  | "wyr"
+  | "mlt"
+  | "gtf"
+  | "trivia"
+  | "hottakes"
+  | "superlatives"
+  | "draw"
+  | "roulette";
+export type GameEngine =
+  | "binary-vote"
+  | "player-vote"
+  | "author-guess"
+  | "trivia"
+  | "draw-guess"
+  | "roulette";
 
 /** Per-game overrides for the shared stage chrome copy. */
 export type GamePhaseCopy = {
