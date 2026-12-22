@@ -1,3 +1,4 @@
+import { analyticsContextFromRequest, recordEvent } from "@/lib/analytics/service";
 import { broadcastRoomUpdate } from "@/lib/realtime/broadcast";
 import {
   assertSameOrigin,
@@ -25,6 +26,12 @@ export async function POST(
     const result = await startRoom(gate.id, guest.id);
     if (result.changed) {
       void broadcastRoomUpdate(signalFromResult(result));
+      await recordEvent({
+        name: "room_started",
+        gameSlug: gate.gameSlug,
+        roomCode: gate.code,
+        ...analyticsContextFromRequest(request),
+      });
     }
 
     return roomJson({ changed: result.changed });

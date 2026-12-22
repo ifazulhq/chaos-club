@@ -7,6 +7,10 @@ const MARQUEE = [
   "Most Likely To",
   "Guess the Friend",
   "Rapid Fire Trivia",
+  "Hot Takes",
+  "Superlatives",
+  "Draw & Guess",
+  "Chaos Roulette",
 ] as const;
 
 export function FinalCTA() {

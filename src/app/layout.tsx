@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
+import { AnalyticsTracker } from "@/components/analytics/AnalyticsTracker";
 import { SITE_URL } from "@/config/site";
 import { GAME_COUNT_WORD } from "@/games/registry";
 
@@ -84,6 +85,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#main" className="skip-link">
           Skip to content
         </a>
+        <Suspense fallback={null}>
+          <AnalyticsTracker />
+        </Suspense>
         {children}
         <noscript>
           <style>{`[data-reveal],.hero-word{opacity:1!important;transform:none!important}`}</style>

@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
+import { recordMatchFinished } from "@/lib/analytics/service";
 import type { Json } from "@/lib/database.types";
 import type { Guest } from "@/lib/guest-shared";
 import { hasSupabaseServerEnv } from "@/lib/env";
@@ -162,7 +163,11 @@ export async function tickRoom(roomId: string) {
     p_room: roomId,
   });
   if (error) throw roomErrorFrom(error);
-  return parse(roomChangedResultSchema, data);
+  const result = parse(roomChangedResultSchema, data);
+  if (result.changed && result.room.status === "FINISHED") {
+    await recordMatchFinished({ id: result.room.id, code: result.room.code });
+  }
+  return result;
 }
 
 export async function leaveRoom(roomId: string, guestId: string) {

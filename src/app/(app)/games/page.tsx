@@ -9,8 +9,7 @@ import { GAMES, GAME_COUNT_WORD } from "@/games/registry";
 
 export const metadata: Metadata = {
   title: "Games",
-  description:
-    "Six social party games for your group chat: Would You Rather, Most Likely To, Guess the Friend, Rapid Fire Trivia, Hot Takes and Superlatives.",
+  description: `${GAME_COUNT_WORD} social party games for your group chat: ${GAMES.map((game) => game.name).join(", ")}.`,
 };
 
 export default function GamesPage() {

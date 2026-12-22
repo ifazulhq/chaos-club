@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { analyticsContextFromRequest, recordEvent } from "@/lib/analytics/service";
 import { readJson, validationResponse } from "@/lib/http";
 import { broadcastRoomUpdate } from "@/lib/realtime/broadcast";
 import {
@@ -68,6 +69,14 @@ export async function POST(request: Request) {
     }
 
     void broadcastRoomUpdate(signal);
+
+    await recordEvent({
+      name: "room_created",
+      gameSlug: parsed.data.game,
+      roomCode: room.code,
+      metadata: crewId ? { crew: true } : undefined,
+      ...analyticsContextFromRequest(request),
+    });
 
     return roomJson({ roomCode: room.code }, 201);
   } catch (error) {
