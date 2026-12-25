@@ -50,7 +50,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("games library lists all six registry games at every breakpoint", async ({ page }) => {
+test("games library lists all eight registry games at every breakpoint", async ({ page }) => {
   test.setTimeout(90_000);
   const errors = trackErrors(page);
   mkdirSync(SHOT_DIR, { recursive: true });
@@ -58,7 +58,7 @@ test("games library lists all six registry games at every breakpoint", async ({ 
   for (const { width, height } of BREAKPOINTS) {
     await page.setViewportSize({ width, height });
     await page.goto("/games", { waitUntil: "networkidle" });
-    await expect(page.locator(".app-game-card")).toHaveCount(6);
+    await expect(page.locator(".app-game-card")).toHaveCount(8);
     await expect(page.locator(".app-game-card", { hasText: "Hot Takes" })).toBeVisible();
     await expect(page.locator(".app-game-card", { hasText: "Superlatives" })).toBeVisible();
     await revealAll(page);
@@ -69,7 +69,7 @@ test("games library lists all six registry games at every breakpoint", async ({ 
   expect(errors).toEqual([]);
 });
 
-test("landing showcase renders the six-game lineup at every breakpoint", async ({ page }) => {
+test("landing showcase renders the eight-game lineup at every breakpoint", async ({ page }) => {
   test.setTimeout(90_000);
   const errors = trackErrors(page);
   mkdirSync(SHOT_DIR, { recursive: true });
@@ -79,7 +79,7 @@ test("landing showcase renders the six-game lineup at every breakpoint", async (
     await page.goto("/", { waitUntil: "networkidle" });
     await page.addStyleTag({ content: ".nav-shell{visibility:hidden}" });
     const showcase = page.locator("#games");
-    await expect(showcase.locator(".game-card")).toHaveCount(6);
+    await expect(showcase.locator(".game-card")).toHaveCount(8);
     await revealAll(page);
     expect(await overflow(page), `horizontal overflow at ${width}px`).toBeLessThanOrEqual(1);
     await showcase.screenshot({ path: path.join(SHOT_DIR, `showcase-${width}.png`) });

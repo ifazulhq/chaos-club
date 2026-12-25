@@ -76,8 +76,7 @@ async function newContext(
   return context;
 }
 
-function trackErrors(page: Page): string[] {
-  const errors: string[] = [];
+function trackErrors(page: Page, errors: string[] = []): string[] {
   page.on("pageerror", (error) => errors.push(`pageerror: ${String(error)}`));
   page.on("console", (message) => {
     if (message.type() !== "error") return;
@@ -405,7 +404,7 @@ test.describe("Draw and Guess", () => {
 
       await Promise.all(
         players.map(async (player) => {
-          errors.push(...trackErrors(player.page));
+          trackErrors(player.page, errors);
           await player.page.goto(`/room/${code}`, { waitUntil: "domcontentloaded" });
         }),
       );
@@ -589,7 +588,7 @@ test.describe("Chaos Roulette", () => {
     try {
       await Promise.all(
         players.map(async (player) => {
-          errors.push(...trackErrors(player.page));
+          trackErrors(player.page, errors);
           await player.page.goto(`/room/${code}`, { waitUntil: "domcontentloaded" });
         }),
       );
