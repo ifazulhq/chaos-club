@@ -58,6 +58,14 @@ export const guessSchema = z.object({
   authorGuestId: z.uuid(),
 });
 
+export const drawGuessSchema = z.object({
+  guess: z
+    .string()
+    .trim()
+    .min(1, "Type a guess first.")
+    .max(40, "Keep guesses to 40 characters or fewer."),
+});
+
 export function submissionSchemaFor(game: GameSlug) {
   return requireGame(game).submissionSchema;
 }

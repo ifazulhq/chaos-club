@@ -1,15 +1,24 @@
+"use client";
+
 import { Magnetic } from "@/components/animations/Magnetic";
 import { Reveal } from "@/components/animations/Reveal";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { useT } from "@/i18n/LocaleProvider";
 
 const MARQUEE = [
   "Would You Rather",
   "Most Likely To",
   "Guess the Friend",
   "Rapid Fire Trivia",
+  "Hot Takes",
+  "Superlatives",
+  "Draw & Guess",
+  "Chaos Roulette",
 ] as const;
 
 export function FinalCTA() {
+  const t = useT();
+
   return (
     <section id="start" className="final-cta relative isolate overflow-hidden">
       <div className="final-glow" aria-hidden="true" />
@@ -32,26 +41,25 @@ export function FinalCTA() {
         <Reveal>
           <p className="section-eyebrow justify-center">
             <span aria-hidden="true" className="section-eyebrow-dot" />
-            04 — Your move
+            {t("final.eyebrow")}
           </p>
           <h2 className="final-title mt-6">
-            Start the
+            {t("final.titleLead")}
             <br />
-            <span className="text-gradient-chaos">chaos.</span>
+            <span className="text-gradient-chaos">{t("final.titleAccent")}</span>
           </h2>
           <p className="mx-auto mt-6 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
-            Your friends are already online. Open a room, send the code and let
-            the group chat decide who actually deserves bragging rights.
+            {t("final.copy")}
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <Magnetic>
               <ButtonLink href="/create-room" variant="lime" size="large">
-                Start the Chaos
+                {t("final.cta")}
               </ButtonLink>
             </Magnetic>
             <ButtonLink href="/join" variant="ghost" size="large" icon={false}>
-              I have a code
+              {t("common.haveCode")}
               <span aria-hidden="true" className="ml-1 text-highlight">
                 →
               </span>
@@ -59,7 +67,7 @@ export function FinalCTA() {
           </div>
 
           <p className="mt-6 text-xs tracking-wide text-muted/80">
-            Free to play · No sign-up · Rooms for 3–8 players
+            {t("final.note")}
           </p>
         </Reveal>
       </div>

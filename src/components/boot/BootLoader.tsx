@@ -10,6 +10,7 @@ import {
   useBootReady,
 } from "@/components/boot/useBootReady";
 import { GAMING_TRAIL_IMAGES } from "@/config/gaming-trail";
+import { useT } from "@/i18n/LocaleProvider";
 import { CHAOS_EASE } from "@/lib/motion";
 
 import "@/styles/boot.css";
@@ -47,6 +48,7 @@ function doodlePath(index: number) {
 }
 
 export function BootLoader({ variant = "full" }: { variant?: "full" | "mini" }) {
+  const t = useT();
   const reduce = useReducedMotion();
   const booted = useBootReady();
   const mounted = useSyncExternalStore(
@@ -234,7 +236,7 @@ export function BootLoader({ variant = "full" }: { variant?: "full" | "mini" }) 
         </div>
 
         <p className="boot-terminal font-mono-code" aria-hidden="true">
-          LOADING CHAOS... {Math.round(shown)}%
+          {t("boot.loading", { percent: Math.round(shown) })}
         </p>
         <div className="boot-bar" aria-hidden="true">
           <motion.span
@@ -246,16 +248,16 @@ export function BootLoader({ variant = "full" }: { variant?: "full" | "mini" }) 
 
         {variant === "full" && phase === "ready" && (
           <button type="button" className="boot-press font-mono-code" onClick={beginExit}>
-            PRESS START
+            {t("boot.pressStart")}
           </button>
         )}
 
         <span role="status" className="sr-only">
           {phase === "ready"
-            ? "Loading complete. Press start to enter."
+            ? t("boot.statusReady")
             : exiting
-              ? "Entering CHAOS CLUB."
-              : "Loading CHAOS CLUB."}
+              ? t("boot.statusExiting")
+              : t("boot.statusLoading")}
         </span>
       </motion.div>
     </div>

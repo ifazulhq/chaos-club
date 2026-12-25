@@ -1,3 +1,5 @@
+import { chaosRoulette } from "@/games/chaos-roulette";
+import { drawAndGuess } from "@/games/draw-and-guess";
 import { guessTheFriend } from "@/games/guess-the-friend";
 import { hotTakes } from "@/games/hot-takes";
 import { mostLikelyTo } from "@/games/most-likely-to";
@@ -19,6 +21,8 @@ export const GAMES: readonly Game[] = [
   rapidFireTrivia,
   hotTakes,
   superlatives,
+  drawAndGuess,
+  chaosRoulette,
 ];
 
 const BY_SLUG = new Map<string, Game>(GAMES.map((game) => [game.slug, game]));

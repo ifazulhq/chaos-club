@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 test("desktop home gets Lenis smooth scroll and wheel scrolling works", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect
     .poll(() => page.evaluate(() => document.documentElement.classList.contains("lenis")))
     .toBe(true);
@@ -30,7 +30,7 @@ test("touch devices keep native scroll with no Lenis", async ({ browser }) => {
     sessionStorage.setItem("chaos-booted", "1");
   });
   const page = await context.newPage();
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(800);
   expect(
     await page.evaluate(() => document.documentElement.classList.contains("lenis")),
@@ -43,7 +43,7 @@ test.describe("reduced motion", () => {
 
   test("skips Lenis entirely", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(800);
     expect(
       await page.evaluate(() => document.documentElement.classList.contains("lenis")),

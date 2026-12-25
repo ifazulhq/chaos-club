@@ -33,6 +33,17 @@ const DEFINITIONS: Record<string, ErrorDefinition> = {
   ROUND_CLOSED: { status: 409, code: "ROUND_CLOSED", message: "That round has closed." },
   GUESSES_CLOSED: { status: 409, code: "GUESSES_CLOSED", message: "Guesses are closed." },
   SELF_VOTE: { status: 422, code: "SELF_VOTE", message: "Vote for someone else." },
+  NOT_DRAWER: { status: 403, code: "NOT_DRAWER", message: "Only this round's drawer can send the drawing." },
+  DRAWER_CANNOT_GUESS: {
+    status: 422,
+    code: "DRAWER_CANNOT_GUESS",
+    message: "You're drawing this round — let the others guess.",
+  },
+  INVALID_GUESS: {
+    status: 422,
+    code: "INVALID_GUESS",
+    message: "Keep guesses between 1 and 40 characters.",
+  },
   SELF_GUESS: { status: 422, code: "SELF_GUESS", message: "Pick someone else." },
   OWN_OPTION: { status: 422, code: "OWN_OPTION", message: "Your own answer isn't in the list." },
   INVALID_TARGET: { status: 422, code: "INVALID_TARGET", message: "That player isn't in the room." },

@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 test("desktop cursor ring shows contextual labels", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".cursor-ring")).toHaveCount(1);
 
   await page.getByRole("link", { name: /create a room/i }).first().hover();
@@ -36,7 +36,8 @@ test("touch devices get no cursor ring", async ({ browser }) => {
     sessionStorage.setItem("chaos-booted", "1");
   });
   const page = await context.newPage();
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("html")).toHaveAttribute("data-booted", "1");
   await expect(page.locator(".cursor-ring")).toHaveCount(0);
   await context.close();
 });
@@ -46,7 +47,8 @@ test.describe("reduced motion", () => {
 
   test("skips the cursor ring", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("html")).toHaveAttribute("data-booted", "1");
     await expect(page.locator(".cursor-ring")).toHaveCount(0);
   });
 });

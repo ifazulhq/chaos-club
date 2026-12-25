@@ -39,11 +39,20 @@ browser as web fonts.
 | Bricolage Grotesque ExtraBold (800) | `assets/fonts/BricolageGrotesque-ExtraBold.ttf`         | [Google Fonts](https://fonts.google.com/specimen/Bricolage+Grotesque) | SIL Open Font License 1.1 | Recap OG card headlines, names, scores, room code   |
 | Bricolage Grotesque Medium (500)    | `assets/fonts/BricolageGrotesque-Medium.ttf`            | [Google Fonts](https://fonts.google.com/specimen/Bricolage+Grotesque) | SIL Open Font License 1.1 | Recap OG card labels, metadata and fallback copy    |
 
+### Bengali text (Phase 6)
+
+No Bengali webfont is bundled. When the UI is switched to Bengali, Bengali
+glyphs render through the operating system's fallback fonts (via the existing
+`ui-sans-serif, system-ui, sans-serif` stacks in `src/app/globals.css`), so no
+additional font files or licenses are added. Typography spacing overrides for
+Bengali script live in `src/app/globals.css` under `:root[data-locale="bn"]`.
+
 ## Icons
 
 | Asset       | Source                                     | License | Notes                                             |
 | ----------- | ------------------------------------------ | ------- | ------------------------------------------------- |
 | Lucide icons | [`lucide-react`](https://lucide.dev)      | ISC     | Rendered as inline SVG components at runtime.     |
+| PWA icons (`icon-192.png`, `icon-512.png`, `maskable-192.png`, `maskable-512.png`) | `public/icons/` | Original raster renders generated for CHAOS CLUB from the project-owned mark | Project-owned original artwork. Generated procedurally in-project (no external images); used by the web app manifest and install prompts. |
 
 ## Illustrations and imagery
 
@@ -55,6 +64,7 @@ browser as web fonts.
 | Grain and grid textures                                               | `src/styles/landing.css`, `src/styles/arcade.css` | Procedural CSS gradients and an inline SVG noise data URI | Generated in code; no external files.                                    |
 | README screenshots (`reveal.png`, `final.png`)                        | `docs/screenshots/`      | Captured from the live CHAOS CLUB production app                       | Project-owned captures of the app UI.                                           |
 | Landing-page screenshots (`trail-landing/*.png`)                      | `docs/screenshots/trail-landing/` | Captured by the Playwright suite from the Vercel preview deployment | Project-owned captures of the app UI.                                           |
+| Phase 6 screenshots (`phase-6/*.png`) — Bengali landing, games index, Draw and Guess, Chaos Roulette, offline shell | `docs/screenshots/phase-6/` | Captured by the Playwright suite from a local production build | Project-owned captures of the app UI. |
 | Next.js starter placeholders (`file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg`) | `public/` | Created by the `create-next-app` starter template | Unused by application pages; left untouched from the starter (MIT-licensed Vercel template assets). |
 
 ### Removed assets

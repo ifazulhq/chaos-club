@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PageHero } from "@/components/app/PageHero";
 import { ProfilePanel } from "@/components/app/ProfilePanel";
+import { T } from "@/i18n/T";
 
 export const metadata: Metadata = {
   title: "Your profile",
@@ -15,21 +16,23 @@ export default function ProfilePage() {
   return (
     <div className="app-page">
       <PageHero
-        eyebrow="YOUR CORNER"
+        eyebrow={<T k="profilePage.eyebrow" />}
         title={
           <>
-            The name the room
+            <T k="profilePage.titleLine1" />
             <br />
-            <span className="app-accent">remembers.</span>
+            <span className="app-accent">
+              <T k="profilePage.titleLine2" />
+            </span>
           </>
         }
-        copy="No email, no password. Your guest lives in this browser — until you save a recovery key, and then it lives wherever you take it."
+        copy={<T k="profilePage.copy" />}
       >
         <Link href="/recover" className="app-btn app-btn-ghost">
-          Recover with a key
+          <T k="profilePage.recover" />
         </Link>
         <Link href="/create-room" className="app-btn app-btn-primary">
-          Create a room
+          <T k="common.createRoom" />
         </Link>
       </PageHero>
 

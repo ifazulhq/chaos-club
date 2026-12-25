@@ -1,4 +1,6 @@
-import type { RoomSnapshot } from "@/lib/rooms/types";
+import { z } from "zod";
+
+import { drawStrokeSchema, type DrawStroke, type RoomSnapshot } from "@/lib/rooms/types";
 
 type Payload = Record<string, unknown>;
 
@@ -51,6 +53,24 @@ export function triviaQuestion(round: RoomSnapshot["round"]) {
     typeof payload.correctIndex === "number" ? payload.correctIndex : null;
 
   return question && choices.length >= 2 ? { question, choices, correctIndex } : null;
+}
+
+export function drawPrompt(round: RoomSnapshot["round"]) {
+  const payload = roundPayload(round);
+  if (!payload) return null;
+
+  const category = asString(payload.category);
+  const wordLength = typeof payload.wordLength === "number" ? payload.wordLength : null;
+  const word = asString(payload.word);
+  if (!category || wordLength === null) return null;
+
+  return { category, wordLength, word };
+}
+
+export function submissionStrokes(submission: RoomSnapshot["submission"]): DrawStroke[] | null {
+  if (!submission) return null;
+  const parsed = z.array(drawStrokeSchema).safeParse(submission.payload.strokes);
+  return parsed.success && parsed.data.length > 0 ? parsed.data : null;
 }
 
 export function submissionChoice(submission: RoomSnapshot["submission"]) {

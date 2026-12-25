@@ -2742,3 +2742,202 @@ html[data-theme="light"] body:has(.landing) {
     transform: none !important;
   }
 }
+
+/* Draw and Guess art */
+
+.art--draw .draw-art-stage {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 0.9rem;
+}
+
+.draw-art-canvas {
+  width: 100%;
+  height: 100%;
+  max-height: 11.5rem;
+  border-radius: 0.9rem;
+  background: #f8f7fd;
+  padding: 0.4rem;
+}
+
+.draw-art-guesses {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: end;
+}
+
+.draw-art-bubble {
+  border: 1px solid rgba(244, 241, 250, 0.14);
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.draw-art-bubble--wrong {
+  background: rgba(244, 241, 250, 0.05);
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.draw-art-bubble--right {
+  border-color: rgba(196, 241, 107, 0.5);
+  background: rgba(196, 241, 107, 0.16);
+  color: var(--color-highlight);
+}
+
+.draw-art-note {
+  margin-top: 0.7rem;
+  font-size: 0.68rem;
+  color: var(--color-muted);
+}
+
+/* Chaos Roulette art */
+
+.art--roulette .roulette-art-stage {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.1rem;
+  margin-top: 0.9rem;
+}
+
+.roulette-art-wheel {
+  position: relative;
+  display: grid;
+  width: 8.2rem;
+  height: 8.2rem;
+  place-items: center;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 0.34rem rgba(17, 17, 27, 0.9),
+    0 0 0 calc(0.34rem + 1px) rgba(244, 241, 250, 0.14),
+    0 1.2rem 2.2rem -0.9rem rgba(0, 0, 0, 0.75);
+}
+
+.roulette-art-wheel::before {
+  content: "";
+  position: absolute;
+  top: -0.72rem;
+  left: 50%;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  border-inline: 0.5rem solid transparent;
+  border-top: 0.86rem solid var(--color-paper);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+}
+
+.roulette-art-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: conic-gradient(
+    var(--color-game-wyr) 0 25%,
+    var(--color-game-hottakes) 0 50%,
+    var(--color-game-superlatives) 0 75%,
+    var(--color-game-trivia) 0 100%
+  );
+  animation: roulette-art-spin 20s linear infinite;
+}
+
+.roulette-art-hub {
+  position: relative;
+  z-index: 1;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  background: #11111b;
+  box-shadow:
+    inset 0 0 0 2px rgba(244, 241, 250, 0.18),
+    0 0 0 0.3rem rgba(17, 17, 27, 0.55);
+}
+
+.roulette-art-hub::after {
+  content: "";
+  position: absolute;
+  inset: 38%;
+  border-radius: 999px;
+  background: var(--color-game-roulette);
+}
+
+@keyframes roulette-art-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.roulette-art-readout {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+}
+
+.roulette-art-mode {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-game-hottakes);
+}
+
+.roulette-art-quote {
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--color-paper);
+  opacity: 0.85;
+}
+
+.roulette-art-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.55rem;
+  margin-top: 0.35rem;
+  list-style: none;
+  padding: 0;
+}
+
+.roulette-art-modes li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+
+.roulette-art-modes i {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+}
+
+.roulette-art-note {
+  margin-top: 0.7rem;
+  font-size: 0.68rem;
+  color: var(--color-muted);
+}
+
+@media (max-width: 420px) {
+  .art--roulette .roulette-art-stage {
+    gap: 0.8rem;
+  }
+
+  .roulette-art-wheel {
+    width: 6.6rem;
+    height: 6.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roulette-art-disc {
+    animation: none;
+  }
+}

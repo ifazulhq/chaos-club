@@ -9,6 +9,8 @@ import { useForm, useWatch } from "react-hook-form";
 import { FormNotice } from "@/components/app/FormNotice";
 import { useGuest } from "@/components/app/GuestProvider";
 import { IdentityFields } from "@/components/app/IdentityFields";
+import { toBengaliDigits } from "@/i18n/config";
+import { useLocale } from "@/i18n/LocaleProvider";
 import { joinRoomSchema, type JoinRoomInput } from "@/lib/validation";
 
 type SubmitStatus = {
@@ -20,6 +22,7 @@ type SubmitStatus = {
 
 export function JoinRoomForm() {
   const router = useRouter();
+  const { t, locale } = useLocale();
   const { guest, save } = useGuest();
   const [status, setStatus] = useState<SubmitStatus>(null);
 
@@ -66,7 +69,7 @@ export function JoinRoomForm() {
 
     const saved = await save({ nickname: values.nickname, avatar: values.avatar });
     if (!saved.ok) {
-      setStatus({ tone: "error", title: "GUEST PROFILE NOT SAVED", message: saved.error });
+      setStatus({ tone: "error", title: t("form.guestNotSaved"), message: saved.error });
       return;
     }
 
@@ -89,24 +92,23 @@ export function JoinRoomForm() {
       if (response.status === 503) {
         setStatus({
           tone: "warn",
-          title: "ROOMS AREN'T LIVE YET",
-          message: data?.error ?? "The game server isn't connected.",
-          detail:
-            "Your guest profile is saved. Joining rooms switches on when the backend is connected.",
+          title: t("form.roomsNotLive"),
+          message: data?.error ?? t("form.serverNotConnected"),
+          detail: t("joinForm.notLiveDetail"),
         });
         return;
       }
 
       setStatus({
         tone: "error",
-        title: "COULDN'T JOIN",
-        message: data?.error ?? "Something went wrong. Try again.",
+        title: t("joinForm.couldntJoin"),
+        message: data?.error ?? t("form.tryAgain"),
       });
     } catch {
       setStatus({
         tone: "error",
-        title: "NETWORK ERROR",
-        message: "Check your connection and try again.",
+        title: t("form.networkError"),
+        message: t("form.networkMessage"),
       });
     }
   });
@@ -116,7 +118,7 @@ export function JoinRoomForm() {
       <form className="app-form" onSubmit={onSubmit} noValidate>
         <div className="app-field">
           <label className="app-label" htmlFor="code">
-            <span className="app-label-index">01</span> Room code
+            <span className="app-label-index">01</span> {t("joinForm.codeLabel")}
           </label>
           <input
             id="code"
@@ -137,17 +139,21 @@ export function JoinRoomForm() {
             </p>
           ) : (
             <p id="code-hint" className="app-hint">
-              Six letters or numbers. Ask the host for theirs.
+              {t("joinForm.codeHint")}
             </p>
           )}
           <p className="app-code-status" aria-live="polite">
-            {code.length === 6 ? "Code looks good." : `${code.length}/6 characters`}
+            {code.length === 6
+              ? t("joinForm.codeGood")
+              : t("joinForm.codeCount", {
+                  count: locale === "bn" ? toBengaliDigits(code.length) : code.length,
+                })}
           </p>
         </div>
 
         <div className="app-field">
           <span className="app-label">
-            <span className="app-label-index">02</span> Your guest
+            <span className="app-label-index">02</span> {t("joinForm.guestSection")}
           </span>
           <IdentityFields
             nicknameField={register("nickname")}
@@ -173,57 +179,53 @@ export function JoinRoomForm() {
           {isSubmitting ? (
             <>
               <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-              Joining room…
+              {t("joinForm.joining")}
             </>
           ) : (
             <>
-              Join room
+              {t("common.joinRoomShort")}
               <ArrowRight aria-hidden="true" className="size-4" />
             </>
           )}
         </button>
-        <p className="app-fineprint">
-          The host starts the game. You just need the code and a name worth roasting.
-        </p>
+        <p className="app-fineprint">{t("joinForm.fineprint")}</p>
       </form>
 
-      <aside className="app-preview" aria-label="How joining works">
+      <aside className="app-preview" aria-label={t("joinForm.previewLabel")}>
         <div className="app-preview-top">
-          <p className="app-eyebrow">HOW JOINING WORKS</p>
-          <span className="app-chip">6 CHARACTERS</span>
+          <p className="app-eyebrow">{t("joinForm.previewEyebrow")}</p>
+          <span className="app-chip">{t("joinForm.chip")}</span>
         </div>
 
         <ol className="app-mini-steps">
           <li>
             <span>01</span>
             <div>
-              <p>Enter the code</p>
-              <p>One code for the whole group chat. Uppercase or not.</p>
+              <p>{t("joinForm.step1.title")}</p>
+              <p>{t("joinForm.step1.copy")}</p>
             </div>
           </li>
           <li>
             <span>02</span>
             <div>
-              <p>Pick a name</p>
-              <p>Your guest profile is remembered in this browser.</p>
+              <p>{t("joinForm.step2.title")}</p>
+              <p>{t("joinForm.step2.copy")}</p>
             </div>
           </li>
           <li>
             <span>03</span>
             <div>
-              <p>Wait for the host</p>
-              <p>The room shows who is in and who is still pretending to be busy.</p>
+              <p>{t("joinForm.step3.title")}</p>
+              <p>{t("joinForm.step3.copy")}</p>
             </div>
           </li>
         </ol>
 
-        <p className="app-preview-note">
-          Joining never creates a new room. If the code is wrong, the server says so.
-        </p>
+        <p className="app-preview-note">{t("joinForm.previewNote")}</p>
 
         <p className="app-build-note">
           <span aria-hidden="true" className="live-dot" />
-          Rooms are live — guest profiles, presence and server-counted scores included.
+          {t("joinForm.buildNote")}
         </p>
       </aside>
     </div>

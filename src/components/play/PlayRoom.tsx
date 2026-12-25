@@ -37,7 +37,7 @@ function timerLabel(status: RoomStatus, game: Game) {
     case "STARTING":
       return "Match starts in";
     case "ROUND_SUBMISSION":
-      return "Answers close in";
+      return game.phases.submissionLabel ?? "Answers close in";
     case "ROUND_REVEAL":
       return game.phases.revealLabel;
     case "ROUND_SCORING":
@@ -210,6 +210,7 @@ export function PlayRoom({ initialSnapshot }: { initialSnapshot: RoomSnapshot })
         snapshot={snapshot}
         phase={phase}
         onGuess={(optionId, authorGuestId) => post("guesses", { optionId, authorGuestId })}
+        onTextGuess={(guess) => post("draw-guesses", { guess })}
       />
     );
   }

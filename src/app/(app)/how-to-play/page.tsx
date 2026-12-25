@@ -4,29 +4,19 @@ import Link from "next/link";
 
 import { PageHero } from "@/components/app/PageHero";
 import { GAMES, GAME_COUNT_WORD } from "@/games/registry";
+import { T } from "@/i18n/T";
+import type { MessageKey } from "@/i18n/messages";
 
 export const metadata: Metadata = {
   title: "How to play",
   description: `Create a room, share the code and play ${GAME_COUNT_WORD.toLowerCase()} social party games. Guest-friendly, server-timed and built for phones.`,
 };
 
-const STEPS = [
-  {
-    index: "01",
-    title: "Create",
-    copy: "Pick a game, set the player limit and choose a nickname. The six-character room code is generated the moment you create the room.",
-  },
-  {
-    index: "02",
-    title: "Invite",
-    copy: "Send the code or the join link. Everyone lands in the same lobby as a guest — no account, no download, no friction.",
-  },
-  {
-    index: "03",
-    title: "Play",
-    copy: "Rounds run on a server clock. Everyone submits together, results land together and every point is counted server-side.",
-  },
-] as const;
+const STEPS: readonly { index: string; title: MessageKey; copy: MessageKey }[] = [
+  { index: "01", title: "howTo.step1.title", copy: "howTo.step1.copy" },
+  { index: "02", title: "howTo.step2.title", copy: "howTo.step2.copy" },
+  { index: "03", title: "howTo.step3.title", copy: "howTo.step3.copy" },
+];
 
 const SCORING = GAMES.map((game) => ({
   game: game.name,
@@ -34,87 +24,72 @@ const SCORING = GAMES.map((game) => ({
   note: game.scoring.note,
 }));
 
-const FAIR_PLAY = [
-  {
-    icon: ShieldCheck,
-    title: "The server keeps score",
-    copy: "The browser never submits a score. Every point is calculated from validated answers on the server.",
-  },
-  {
-    icon: Clock3,
-    title: "Deadlines are absolute",
-    copy: "Round timers are set by the server. Refreshing or pausing the page does not stop the clock.",
-  },
-  {
-    icon: Users,
-    title: "One submission per round",
-    copy: "Votes and answers are accepted once. Double taps and reconnects cannot duplicate a score.",
-  },
-  {
-    icon: Check,
-    title: "Ties have an order",
-    copy: "Total points, then round wins, then average response time, then who joined the room first.",
-  },
-] as const;
+const FAIR_PLAY: readonly {
+  icon: typeof ShieldCheck;
+  title: MessageKey;
+  copy: MessageKey;
+}[] = [
+  { icon: ShieldCheck, title: "howTo.fair1.title", copy: "howTo.fair1.copy" },
+  { icon: Clock3, title: "howTo.fair2.title", copy: "howTo.fair2.copy" },
+  { icon: Users, title: "howTo.fair3.title", copy: "howTo.fair3.copy" },
+  { icon: Check, title: "howTo.fair4.title", copy: "howTo.fair4.copy" },
+];
 
-const FAQ = [
-  {
-    question: "Do I need an account?",
-    answer:
-      "No. A nickname and an avatar color are enough. Your guest profile is stored in a signed cookie in this browser so the room can recognise you.",
-  },
-  {
-    question: "Can I play on my phone?",
-    answer:
-      "Yes. Every entry screen, lobby and game surface is designed mobile-first. Six characters is easier to paste into a group chat than a download link.",
-  },
-  {
-    question: "What if I refresh or drop out?",
-    answer:
-      "Your guest profile survives a refresh. Rooms are designed to keep your seat and state so rejoining with the same code puts you back where you were.",
-  },
-  {
-    question: "Can someone fake a score?",
-    answer:
-      "No. Scores are never written by the browser. The server validates every submission and calculates the points before the result is shown.",
-  },
-] as const;
+const FAQ: readonly { question: MessageKey; answer: MessageKey }[] = [
+  { question: "howTo.q1", answer: "howTo.a1" },
+  { question: "howTo.q2", answer: "howTo.a2" },
+  { question: "howTo.q3", answer: "howTo.a3" },
+  { question: "howTo.q4", answer: "howTo.a4" },
+];
 
 export default function HowToPlayPage() {
   return (
     <div className="app-page">
       <PageHero
-        eyebrow="THE RULEBOOK"
+        eyebrow={<T k="howTo.eyebrow" />}
         title={
           <>
-            <span className="app-accent">Create.</span> <span className="app-coral">Invite.</span>{" "}
-            <span className="app-lime">Play.</span>
+            <span className="app-accent">
+              <T k="howTo.titleCreate" />
+            </span>{" "}
+            <span className="app-coral">
+              <T k="howTo.titleInvite" />
+            </span>{" "}
+            <span className="app-lime">
+              <T k="howTo.titlePlay" />
+            </span>
           </>
         }
-        copy="No downloads, no accounts and no twenty-minute setup. The room exists before the group chat finishes arguing about what to play."
+        copy={<T k="howTo.copy" />}
       >
         <Link href="/create-room" className="app-btn app-btn-primary">
-          Create a room
+          <T k="common.createRoom" />
           <ArrowUpRight aria-hidden="true" className="size-4" />
         </Link>
         <Link href="/join" className="app-btn app-btn-ghost">
-          I have a code
+          <T k="common.haveCode" />
         </Link>
       </PageHero>
 
       <section className="app-section" aria-labelledby="flow-title">
         <div className="app-section-head">
-          <p className="app-eyebrow">THE FLOW</p>
+          <p className="app-eyebrow">
+            <T k="howTo.flowEyebrow" />
+          </p>
           <h2 id="flow-title" className="app-section-title">
-            Three moves. Then chaos.
+            <T k="howTo.flowTitle" />
           </h2>
         </div>
         <div className="app-steps">
           {STEPS.map((step) => (
             <article key={step.index} className="app-step">
               <span className="app-step-index">{step.index}</span>
-              <h3 className="app-step-title">{step.title}</h3>
-              <p>{step.copy}</p>
+              <h3 className="app-step-title">
+                <T k={step.title} />
+              </h3>
+              <p>
+                <T k={step.copy} />
+              </p>
             </article>
           ))}
         </div>
@@ -122,13 +97,14 @@ export default function HowToPlayPage() {
 
       <section className="app-section" aria-labelledby="scoring-title">
         <div className="app-section-head">
-          <p className="app-eyebrow">PLANNED RULESET · SERVER-COUNTED</p>
+          <p className="app-eyebrow">
+            <T k="howTo.scoringEyebrow" />
+          </p>
           <h2 id="scoring-title" className="app-section-title">
-            How points land.
+            <T k="howTo.scoringTitle" />
           </h2>
           <p className="app-section-copy">
-            These are the rules the game server enforces once rooms go live. No client-submitted
-            scores, no host favouritism.
+            <T k="howTo.scoringCopy" />
           </p>
         </div>
 
@@ -152,17 +128,23 @@ export default function HowToPlayPage() {
 
       <section className="app-section" aria-labelledby="fair-play-title">
         <div className="app-section-head">
-          <p className="app-eyebrow">FAIR PLAY</p>
+          <p className="app-eyebrow">
+            <T k="howTo.fairEyebrow" />
+          </p>
           <h2 id="fair-play-title" className="app-section-title">
-            The group chat argues. The server decides.
+            <T k="howTo.fairTitle" />
           </h2>
         </div>
         <div className="app-fair-grid">
           {FAIR_PLAY.map((item) => (
             <article key={item.title} className="app-fair-card">
               <item.icon aria-hidden="true" className="size-5" strokeWidth={1.7} />
-              <h3>{item.title}</h3>
-              <p>{item.copy}</p>
+              <h3>
+                <T k={item.title} />
+              </h3>
+              <p>
+                <T k={item.copy} />
+              </p>
             </article>
           ))}
         </div>
@@ -171,20 +153,26 @@ export default function HowToPlayPage() {
       <section className="app-section" aria-labelledby="faq-title">
         <div className="app-faq-layout">
           <div className="app-section-head">
-            <p className="app-eyebrow">QUESTIONS</p>
+            <p className="app-eyebrow">
+              <T k="howTo.faqEyebrow" />
+            </p>
             <h2 id="faq-title" className="app-section-title">
-              Before you ask.
+              <T k="howTo.faqTitle" />
             </h2>
             <p className="app-section-copy">
-              Everything else can be settled by playing. That is rather the point.
+              <T k="howTo.faqCopy" />
             </p>
           </div>
 
           <div className="app-faq">
             {FAQ.map((item) => (
               <details key={item.question}>
-                <summary>{item.question}</summary>
-                <p>{item.answer}</p>
+                <summary>
+                  <T k={item.question} />
+                </summary>
+                <p>
+                  <T k={item.answer} />
+                </p>
               </details>
             ))}
           </div>
@@ -193,19 +181,22 @@ export default function HowToPlayPage() {
 
       <section className="app-cta-band">
         <div>
-          <p className="app-eyebrow">YOUR MOVE</p>
-          <h2 className="app-cta-title">Start the chaos.</h2>
+          <p className="app-eyebrow">
+            <T k="howTo.ctaEyebrow" />
+          </p>
+          <h2 className="app-cta-title">
+            <T k="howTo.ctaTitle" />
+          </h2>
           <p className="app-lede">
-            Open a room, send the code and let the group chat decide who actually deserves
-            bragging rights.
+            <T k="howTo.ctaLede" />
           </p>
         </div>
         <div className="app-page-actions">
           <Link href="/create-room" className="app-btn app-btn-lime app-btn-lg">
-            Create a room
+            <T k="common.createRoom" />
           </Link>
           <Link href="/games" className="app-btn app-btn-ghost app-btn-lg">
-            Browse the games
+            <T k="howTo.browseGames" />
           </Link>
         </div>
       </section>

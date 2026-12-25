@@ -1,8 +1,13 @@
+"use client";
+
 import Link from "next/link";
 
 import { BrandMark } from "@/components/ui/BrandMark";
+import { useT } from "@/i18n/LocaleProvider";
 
 export default function NotFound() {
+  const t = useT();
+
   return (
     <main
       id="main"
@@ -11,23 +16,22 @@ export default function NotFound() {
       <div>
         <BrandMark className="mx-auto" />
         <p className="mt-12 font-display text-sm uppercase tracking-[0.3em] text-secondary">
-          404 · Wrong turn
+          {t("notFound.kicker")}
         </p>
         <h1 className="mt-4 font-display text-5xl font-bold uppercase leading-[0.9] tracking-[-0.05em] sm:text-7xl">
-          This room
+          {t("notFound.titleLine1")}
           <br />
-          went dark.
+          {t("notFound.titleLine2")}
         </h1>
         <p className="mx-auto mt-5 max-w-sm text-sm leading-relaxed text-muted">
-          The page you were looking for does not exist. Let&apos;s get you back
-          to the chaos.
+          {t("notFound.copy")}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/" className="btn btn-primary">
-            Back to CHAOS CLUB
+            {t("notFound.home")}
           </Link>
           <Link href="/join" className="btn btn-ghost">
-            Join a room
+            {t("common.joinRoom")}
           </Link>
         </div>
       </div>

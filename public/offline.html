@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#11111b" />
+    <title>Offline · CHAOS CLUB</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2311111B'/%3E%3Cpath d='M32 8c1.4 17 13 28.6 30 30-17 1.4-28.6 13-30 30-1.4-17-13-28.6-30-30C19 36.6 30.6 25 32 8Z' fill='%23C4F16B'/%3E%3Ccircle cx='51' cy='13' r='5' fill='%23FF806B'/%3E%3C/svg%3E"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #11111b;
+        color: #f4f1ea;
+      }
+      body {
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .offline-page {
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 6rem 1.5rem;
+        text-align: center;
+      }
+      .offline-inner {
+        max-width: 26rem;
+      }
+      .offline-mark {
+        display: inline-grid;
+        place-items: center;
+        width: 4.5rem;
+        height: 4.5rem;
+        border-radius: 1.25rem;
+        background: #1b1b29;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .offline-kicker {
+        margin: 2.5rem 0 0;
+        font-size: 0.72rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: #9b9bb0;
+      }
+      .offline-title {
+        margin: 1rem 0 0;
+        font-size: clamp(2.6rem, 9vw, 4rem);
+        line-height: 0.92;
+        letter-spacing: -0.05em;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: #f4f1ea;
+      }
+      .offline-copy {
+        margin: 1.25rem auto 0;
+        font-size: 0.95rem;
+        line-height: 1.65;
+        color: #a7a7ba;
+      }
+      .offline-actions {
+        margin-top: 2rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+      }
+      .offline-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        padding: 0.8rem 1.4rem;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+      }
+      .offline-btn-primary {
+        background: #c4f16b;
+        color: #11111b;
+      }
+      .offline-btn-ghost {
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #f4f1ea;
+      }
+      .offline-btn:focus-visible {
+        outline: 2px solid #ff806b;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main" class="offline-page">
+      <div class="offline-inner">
+        <span class="offline-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="40" height="40">
+            <path
+              d="M12 0c.55 6.55 5.45 11.45 12 12-6.55.55-11.45 5.45-12 12C11.45 17.45 6.55 12.55 0 12 6.55 11.45 11.45 6.55 12 0Z"
+              fill="#c4f16b"
+            />
+            <circle cx="19.2" cy="4.8" r="2.3" fill="#ff806b" />
+          </svg>
+        </span>
+        <p class="offline-kicker">No signal · Offline</p>
+        <h1 class="offline-title">The room<br />went quiet.</h1>
+        <p class="offline-copy">
+          You&rsquo;re offline right now. Reconnect and CHAOS CLUB will pick the
+          chaos back up &mdash; your rooms and scores live on the server.
+        </p>
+        <div class="offline-actions">
+          <a href="/" class="offline-btn offline-btn-primary">Try again</a>
+          <a href="/join" class="offline-btn offline-btn-ghost">Join a room</a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

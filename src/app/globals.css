@@ -22,6 +22,8 @@
   --color-game-trivia-alt: #c4f16b;
   --color-game-hottakes: #ff7a45;
   --color-game-superlatives: #b6a2ff;
+  --color-game-draw: #5fb4ff;
+  --color-game-roulette: #ffcf4a;
 
   /* Radii */
   --radius-card: 1.5rem;
@@ -414,6 +416,113 @@
   width: 4rem;
   height: 4rem;
   font-size: 1.15rem;
+}
+
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: rgba(244, 241, 250, 0.04);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.lang-toggle-btn {
+  min-width: 2.125rem;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.lang-toggle-btn:hover {
+  color: var(--color-paper);
+}
+
+.app-header-lang {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .app-header-lang {
+    display: inline-flex;
+  }
+}
+
+.app-mobile-lang {
+  flex-shrink: 0;
+  order: -1;
+}
+
+.lang-toggle-btn.is-active {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.lang-toggle-btn:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+
+:root[data-theme="light"] .lang-toggle {
+  background: rgba(17, 17, 27, 0.04);
+}
+
+:root[data-theme="light"] .lang-toggle-btn.is-active {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+:root[data-theme="light"] .lang-toggle-btn:hover {
+  color: var(--color-ink);
+}
+
+/* Bengali script needs looser leading and tracking than the Latin display defaults */
+:root[data-locale="bn"] .hero-type {
+  line-height: 1.07;
+  letter-spacing: -0.015em;
+}
+
+:root[data-locale="bn"] .hero-word-mask {
+  padding-block: 0.16em 0.04em;
+  margin-block: -0.12em -0.02em;
+}
+
+:root[data-locale="bn"] .landing main h2,
+:root[data-locale="bn"] .final-title {
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+}
+
+:root[data-locale="bn"] .app-page-title {
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+}
+
+:root[data-locale="bn"] .app-section-title,
+:root[data-locale="bn"] .app-cta-title {
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+}
+
+:root[data-locale="bn"] .app-section-title-sm,
+:root[data-locale="bn"] .app-side-title,
+:root[data-locale="bn"] .dialog-title,
+:root[data-locale="bn"] .winner-title,
+:root[data-locale="bn"] .step-title {
+  line-height: 1.2;
+  letter-spacing: -0.005em;
 }
 
 

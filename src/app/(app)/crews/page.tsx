@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { CrewsPanel } from "@/components/app/CrewsPanel";
 import { PageHero } from "@/components/app/PageHero";
+import { T } from "@/i18n/T";
 
 export const metadata: Metadata = {
   title: "Crews",
@@ -15,21 +16,23 @@ export default function CrewsPage() {
   return (
     <div className="app-page">
       <PageHero
-        eyebrow="CREWS"
+        eyebrow={<T k="crewsPage.eyebrow" />}
         title={
           <>
-            Your group chat,
+            <T k="crewsPage.titleLine1" />
             <br />
-            <span className="app-accent">on the record.</span>
+            <span className="app-accent">
+              <T k="crewsPage.titleLine2" />
+            </span>
           </>
         }
-        copy="A crew is a six-character code and a shared board. Tag a room with your crew when you host and every finished match counts toward it."
+        copy={<T k="crewsPage.copy" />}
       >
         <Link href="/leaderboard" className="app-btn app-btn-ghost">
-          Global leaderboard
+          <T k="crewsPage.global" />
         </Link>
         <Link href="/create-room" className="app-btn app-btn-primary">
-          Host a crew room
+          <T k="crewsPage.host" />
         </Link>
       </PageHero>
 

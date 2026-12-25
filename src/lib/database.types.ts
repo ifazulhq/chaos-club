@@ -76,6 +76,43 @@ export type Database = {
           },
         ]
       }
+      analytics_events: {
+        Row: {
+          created_at: string
+          game_slug: string | null
+          id: number
+          locale: string | null
+          metadata: NonNullable<Json>
+          name: string
+          path: string | null
+          room_code: string | null
+          visitor_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          game_slug?: string | null
+          id?: never
+          locale?: string | null
+          metadata?: NonNullable<Json>
+          name: string
+          path?: string | null
+          room_code?: string | null
+          visitor_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          game_slug?: string | null
+          id?: never
+          locale?: string | null
+          metadata?: NonNullable<Json>
+          name?: string
+          path?: string | null
+          room_code?: string | null
+          visitor_id?: string | null
+        }
+        Relationships: []
+      }
       crew_members: {
         Row: {
           crew_id: string
@@ -162,6 +199,62 @@ export type Database = {
             columns: ["owner_guest_id"]
             isOneToOne: false
             referencedRelation: "guests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      draw_guesses: {
+        Row: {
+          created_at: string
+          guess_text: string
+          guesser_guest_id: string
+          id: string
+          is_correct: boolean
+          normalized_guess: string
+          response_ms: number
+          round_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          guess_text: string
+          guesser_guest_id: string
+          id?: string
+          is_correct?: boolean
+          normalized_guess: string
+          response_ms?: number
+          round_id: string
+        }
+        Update: {
+          created_at?: string
+          guess_text?: string
+          guesser_guest_id?: string
+          id?: string
+          is_correct?: boolean
+          normalized_guess?: string
+          response_ms?: number
+          round_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "draw_guesses_guesser_guest_id_fkey"
+            columns: ["guesser_guest_id"]
+            isOneToOne: false
+            referencedRelation: "guest_lifetime_stats"
+            referencedColumns: ["guest_id"]
+          },
+          {
+            foreignKeyName: "draw_guesses_guesser_guest_id_fkey"
+            columns: ["guesser_guest_id"]
+            isOneToOne: false
+            referencedRelation: "guests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "draw_guesses_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "rounds"
             referencedColumns: ["id"]
           },
         ]
@@ -648,6 +741,8 @@ export type Database = {
       rounds: {
         Row: {
           created_at: string
+          drawer_guest_id: string | null
+          engine: string | null
           id: string
           opened_at: string
           prompt_id: number | null
@@ -657,11 +752,14 @@ export type Database = {
           round_number: number
           scored_at: string | null
           secret_payload: NonNullable<Json>
+          source_slug: string | null
           submission_deadline_at: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          drawer_guest_id?: string | null
+          engine?: string | null
           id?: string
           opened_at?: string
           prompt_id?: number | null
@@ -671,10 +769,13 @@ export type Database = {
           round_number: number
           scored_at?: string | null
           secret_payload?: NonNullable<Json>
+          source_slug?: string | null
           submission_deadline_at: string
         }
         Update: {
           created_at?: string
+          drawer_guest_id?: string | null
+          engine?: string | null
           id?: string
           opened_at?: string
           prompt_id?: number | null
@@ -684,9 +785,24 @@ export type Database = {
           round_number?: number
           scored_at?: string | null
           secret_payload?: NonNullable<Json>
+          source_slug?: string | null
           submission_deadline_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "rounds_drawer_guest_id_fkey"
+            columns: ["drawer_guest_id"]
+            isOneToOne: false
+            referencedRelation: "guest_lifetime_stats"
+            referencedColumns: ["guest_id"]
+          },
+          {
+            foreignKeyName: "rounds_drawer_guest_id_fkey"
+            columns: ["drawer_guest_id"]
+            isOneToOne: false
+            referencedRelation: "guests"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "rounds_prompt_id_fkey"
             columns: ["prompt_id"]
@@ -836,6 +952,7 @@ export type Database = {
       leave_crew: { Args: { p_crew: string; p_guest: string }; Returns: Json }
       leave_room: { Args: { p_guest: string; p_room: string }; Returns: Json }
       new_room_code: { Args: Record<PropertyKey, never>; Returns: string }
+      normalize_guess: { Args: { p_text: string }; Returns: string }
       rotate_account_key: {
         Args: { p_guest: string; p_lookup: string }
         Returns: Json
@@ -847,6 +964,10 @@ export type Database = {
       start_room: { Args: { p_guest: string; p_room: string }; Returns: Json }
       submit_answer: {
         Args: { p_guest: string; p_payload: Json; p_room: string }
+        Returns: Json
+      }
+      submit_draw_guess: {
+        Args: { p_guess: string; p_guest: string; p_room: string }
         Returns: Json
       }
       submit_guess: {

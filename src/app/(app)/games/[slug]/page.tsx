@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 
 import { GameIcon } from "@/components/app/GameIcon";
 import { GAMES, getGame } from "@/games/registry";
+import { T } from "@/i18n/T";
+import type { MessageKey } from "@/i18n/messages";
 
 type GamePageProps = {
   params: Promise<{ slug: string }>;
@@ -26,10 +28,10 @@ export async function generateMetadata({ params }: GamePageProps): Promise<Metad
   };
 }
 
-const SERVER_RULES = [
-  "Rounds advance on a server clock, never on a player's device.",
-  "Submissions are accepted once and validated before they count.",
-  "Scores are calculated server-side — the browser only renders them.",
+const SERVER_RULES: readonly MessageKey[] = [
+  "gameDetail.serverRule1",
+  "gameDetail.serverRule2",
+  "gameDetail.serverRule3",
 ];
 
 export default async function GamePage({ params }: GamePageProps) {
@@ -43,7 +45,7 @@ export default async function GamePage({ params }: GamePageProps) {
     <div className="app-page app-detail-page">
       <Link href="/games" className="app-back">
         <ArrowLeft aria-hidden="true" className="size-4" />
-        All games
+        <T k="gameDetail.allGames" />
       </Link>
 
       <div className="app-detail-grid">
@@ -52,7 +54,7 @@ export default async function GamePage({ params }: GamePageProps) {
             <GameIcon art={game.art} tone={game.tone} />
             <div>
               <p className="app-eyebrow">
-                GAME {game.index} · {game.meta}
+                <T k="gameDetail.gameLabel" vars={{ index: game.index, meta: game.meta }} />
               </p>
               <h1 className="app-page-title">{game.name}</h1>
             </div>
@@ -63,12 +65,14 @@ export default async function GamePage({ params }: GamePageProps) {
           <div className="app-meta-row">
             <span>{game.players}</span>
             <span>{game.duration}</span>
-            <span>Guest-friendly</span>
+            <span>
+              <T k="gameDetail.guestFriendly" />
+            </span>
           </div>
 
           <section className="app-subsection" aria-labelledby="how-it-plays">
             <h2 id="how-it-plays" className="app-section-title-sm">
-              How it plays
+              <T k="gameDetail.howItPlays" />
             </h2>
             <ol className="app-rule-list">
               {game.rules.map((rule, index) => (
@@ -82,13 +86,15 @@ export default async function GamePage({ params }: GamePageProps) {
 
           <section className="app-subsection" aria-labelledby="server-rules">
             <h2 id="server-rules" className="app-section-title-sm">
-              What the server enforces
+              <T k="gameDetail.serverRules" />
             </h2>
             <ul className="app-check-list">
               {SERVER_RULES.map((rule) => (
                 <li key={rule}>
                   <Check aria-hidden="true" className="size-4" />
-                  <span>{rule}</span>
+                  <span>
+                    <T k={rule} />
+                  </span>
                 </li>
               ))}
             </ul>
@@ -96,24 +102,36 @@ export default async function GamePage({ params }: GamePageProps) {
         </div>
 
         <aside className="app-side-card">
-          <p className="app-eyebrow">START A ROOM</p>
-          <h2 className="app-side-title">Bring {game.shortName} to the group chat.</h2>
+          <p className="app-eyebrow">
+            <T k="gameDetail.startRoom" />
+          </p>
+          <h2 className="app-side-title">
+            <T k="gameDetail.bring" vars={{ name: game.shortName }} />
+          </h2>
           <p className="app-hint">
-            Pick your players and a nickname. The room code is generated when you create it.
+            <T k="gameDetail.hint" />
           </p>
 
           <dl className="app-side-stats">
             <div>
-              <dt>Players</dt>
+              <dt>
+                <T k="gameDetail.players" />
+              </dt>
               <dd>{game.players}</dd>
             </div>
             <div>
-              <dt>Runs for</dt>
+              <dt>
+                <T k="gameDetail.runsFor" />
+              </dt>
               <dd>{game.duration}</dd>
             </div>
             <div>
-              <dt>Sign-up</dt>
-              <dd>None required</dd>
+              <dt>
+                <T k="gameDetail.signup" />
+              </dt>
+              <dd>
+                <T k="gameDetail.noneRequired" />
+              </dd>
             </div>
           </dl>
 
@@ -122,26 +140,28 @@ export default async function GamePage({ params }: GamePageProps) {
               href={`/create-room?game=${game.slug}`}
               className="app-btn app-btn-primary app-btn-lg"
             >
-              Create a room
+              <T k="common.createRoom" />
               <ArrowUpRight aria-hidden="true" className="size-4" />
             </Link>
             <Link href="/join" className="app-btn app-btn-ghost">
-              Join with a code
+              <T k="common.joinWithCode" />
             </Link>
           </div>
 
           <p className="app-side-note">
             <ShieldCheck aria-hidden="true" className="size-4" />
-            Server-counted points. No client-submitted scores.
+            <T k="gameDetail.sideNote" />
           </p>
         </aside>
       </div>
 
       <section className="app-more-games" aria-labelledby="more-games-title">
         <div className="app-section-head">
-          <p className="app-eyebrow">KEEP THE CHAOS GOING</p>
+          <p className="app-eyebrow">
+            <T k="gameDetail.moreEyebrow" />
+          </p>
           <h2 id="more-games-title" className="app-section-title-sm">
-            More ways to start something.
+            <T k="gameDetail.moreTitle" />
           </h2>
         </div>
         <div className="app-more-grid">

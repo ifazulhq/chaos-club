@@ -10,7 +10,7 @@ test("desktop hero renders an animated flow field over the static gradient", asy
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   const canvas = page.locator("canvas.hero-flowfield");
   await expect(canvas).toHaveCount(1);
   await page.waitForTimeout(1_600);
@@ -39,7 +39,8 @@ test("touch devices keep the static gradient with no canvas", async ({ browser }
     sessionStorage.setItem("chaos-booted", "1");
   });
   const page = await context.newPage();
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("html")).toHaveAttribute("data-booted", "1");
   await expect(page.locator("canvas.hero-flowfield")).toHaveCount(0);
   await context.close();
 });
@@ -49,7 +50,8 @@ test.describe("reduced motion", () => {
 
   test("skips the flow field", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("html")).toHaveAttribute("data-booted", "1");
     await expect(page.locator("canvas.hero-flowfield")).toHaveCount(0);
   });
 });

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { analyticsContextFromRequest, recordEvent } from "@/lib/analytics/service";
 import { readJson, validationResponse } from "@/lib/http";
 import { broadcastRoomUpdate } from "@/lib/realtime/broadcast";
 import {
@@ -72,6 +73,15 @@ export async function POST(request: Request) {
     });
 
     void broadcastRoomUpdate(joined.signal);
+
+    if (!joined.rejoined) {
+      await recordEvent({
+        name: "room_joined",
+        gameSlug: gate.gameSlug,
+        roomCode: joined.code,
+        ...analyticsContextFromRequest(request),
+      });
+    }
 
     return roomJson({ roomCode: joined.code, rejoined: joined.rejoined });
   } catch (error) {

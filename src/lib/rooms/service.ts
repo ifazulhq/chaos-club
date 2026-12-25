@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
+import { recordMatchFinished } from "@/lib/analytics/service";
 import type { Json } from "@/lib/database.types";
 import type { Guest } from "@/lib/guest-shared";
 import { hasSupabaseServerEnv } from "@/lib/env";
@@ -41,6 +42,16 @@ const submitGuessResultSchema = z.object({
   guess: z.object({
     optionId: z.uuid(),
     authorGuestId: z.uuid(),
+    createdAt: z.string(),
+  }),
+  duplicate: z.boolean(),
+});
+const submitDrawGuessResultSchema = z.object({
+  guess: z.object({
+    text: z.string(),
+    normalized: z.string(),
+    correct: z.boolean(),
+    responseMs: z.number(),
     createdAt: z.string(),
   }),
   duplicate: z.boolean(),
@@ -152,7 +163,11 @@ export async function tickRoom(roomId: string) {
     p_room: roomId,
   });
   if (error) throw roomErrorFrom(error);
-  return parse(roomChangedResultSchema, data);
+  const result = parse(roomChangedResultSchema, data);
+  if (result.changed && result.room.status === "FINISHED") {
+    await recordMatchFinished({ id: result.room.id, code: result.room.code });
+  }
+  return result;
 }
 
 export async function leaveRoom(roomId: string, guestId: string) {
@@ -254,6 +269,21 @@ export async function submitGuess(input: {
   });
   if (error) throw roomErrorFrom(error);
   return parse(submitGuessResultSchema, data);
+}
+
+export async function submitDrawGuess(input: {
+  roomId: string;
+  guestId: string;
+  guess: string;
+}) {
+  ensureBackend();
+  const { data, error } = await supabaseAdmin().rpc("submit_draw_guess", {
+    p_room: input.roomId,
+    p_guest: input.guestId,
+    p_guess: input.guess,
+  });
+  if (error) throw roomErrorFrom(error);
+  return parse(submitDrawGuessResultSchema, data);
 }
 
 export async function heartbeat(roomId: string, guestId: string) {
