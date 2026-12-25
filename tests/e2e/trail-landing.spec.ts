@@ -186,6 +186,7 @@ test.describe("arcade trail landing", () => {
   }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto("/arcade", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".arcade-hero .hero-word").last()).toHaveCSS("transform", "none");
     await expect(page.locator(".arcade-touch-stage")).toBeVisible();
     await page
       .locator(".arcade-touch-stage")
@@ -205,6 +206,7 @@ test.describe("arcade trail landing", () => {
     const touchPage = await context.newPage();
     const errors = trackErrors(touchPage);
     await touchPage.goto("/arcade", { waitUntil: "domcontentloaded" });
+    await expect(touchPage.locator(".arcade-hero .hero-word").last()).toHaveCSS("transform", "none");
     await expect(touchPage.locator(".arcade-touch-stage")).toBeHidden();
     await expect(
       touchPage.locator(".arcade-open-field .arcade-reticle-core"),
@@ -240,6 +242,8 @@ test.describe("arcade trail landing", () => {
     const errors = trackErrors(page);
 
     await page.goto("/arcade", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".arcade-hero .hero-word").last()).toHaveCSS("transform", "none");
+    await expect(page.locator(".arcade-hud-status")).toContainText(/tap or drag/i);
     await expect(page.locator(".arcade-touch-stage")).toBeVisible();
     await expect(page.locator(".arcade-open-field")).toBeHidden();
 
