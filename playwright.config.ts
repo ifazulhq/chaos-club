@@ -32,7 +32,10 @@ export default defineConfig({
     baseURL,
     trace: "retain-on-failure",
     extraHTTPHeaders: bypassSecret
-      ? { "x-vercel-protection-bypass": bypassSecret }
+      ? {
+          "x-vercel-protection-bypass": bypassSecret,
+          "x-vercel-set-bypass-cookie": "true",
+        }
       : undefined,
   },
   projects: [

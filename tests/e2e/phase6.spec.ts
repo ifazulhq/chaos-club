@@ -25,7 +25,6 @@ function bypassSecret(): string | undefined {
 
 const secret = bypassSecret();
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
-const isRemote = !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(baseURL);
 const TRANSIENT =
   /ECONNRESET|ECONNREFUSED|EPIPE|ETIMEDOUT|EAI_AGAIN|socket hang up|fetch failed|network/i;
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -63,7 +62,9 @@ async function newContext(
 ): Promise<BrowserContext> {
   const context = await browser.newContext({
     viewport,
-    extraHTTPHeaders: secret ? { "x-vercel-protection-bypass": secret } : {},
+    extraHTTPHeaders: secret
+      ? { "x-vercel-protection-bypass": secret, "x-vercel-set-bypass-cookie": "true" }
+      : {},
   });
   await context.addInitScript(() => {
     sessionStorage.setItem("chaos-booted", "1");
@@ -81,9 +82,6 @@ function trackErrors(page: Page, errors: string[] = []): string[] {
   page.on("console", (message) => {
     if (message.type() !== "error") return;
     const text = message.text();
-    // Preview deployments sit behind Vercel SSO; the service-worker fetch is
-    // redirected there and Chromium logs it even though gameplay is unaffected.
-    if (secret && /script resource is behind a redirect/i.test(text)) return;
     errors.push(`console: ${text}`);
   });
   return errors;
@@ -153,7 +151,9 @@ test.describe("i18n (EN + BN)", () => {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       locale: "en-US",
-      extraHTTPHeaders: secret ? { "x-vercel-protection-bypass": secret } : {},
+      extraHTTPHeaders: secret
+        ? { "x-vercel-protection-bypass": secret, "x-vercel-set-bypass-cookie": "true" }
+        : {},
     });
     await context.addInitScript(() => {
       sessionStorage.setItem("chaos-booted", "1");
@@ -213,7 +213,9 @@ test.describe("i18n (EN + BN)", () => {
     const bnContext = await browser.newContext({
       viewport: { width: 390, height: 844 },
       locale: "bn-BD",
-      extraHTTPHeaders: secret ? { "x-vercel-protection-bypass": secret } : {},
+      extraHTTPHeaders: secret
+        ? { "x-vercel-protection-bypass": secret, "x-vercel-set-bypass-cookie": "true" }
+        : {},
     });
     await bnContext.addInitScript(() => {
       sessionStorage.setItem("chaos-booted", "1");
@@ -232,7 +234,9 @@ test.describe("i18n (EN + BN)", () => {
     const frContext = await browser.newContext({
       viewport: { width: 390, height: 844 },
       locale: "fr-FR",
-      extraHTTPHeaders: secret ? { "x-vercel-protection-bypass": secret } : {},
+      extraHTTPHeaders: secret
+        ? { "x-vercel-protection-bypass": secret, "x-vercel-set-bypass-cookie": "true" }
+        : {},
     });
     await frContext.addInitScript(() => {
       sessionStorage.setItem("chaos-booted", "1");
@@ -306,13 +310,10 @@ test.describe("PWA", () => {
         "content",
         "#11111b",
       );
-      // The service worker only registers in production builds. Under preview
-      // SSO the registration fetch is redirected, so it is only asserted on a
-      // local production server.
       const isDev = await page.evaluate(() =>
         [...document.scripts].some((s) => /hmr-client|react-dom-client_development/.test(s.src)),
       );
-      if (!isDev && !isRemote) {
+      if (!isDev) {
         const swState = await page.evaluate(async () => {
           if (!("serviceWorker" in navigator)) return "unsupported";
           const reg = await Promise.race([
@@ -321,7 +322,7 @@ test.describe("PWA", () => {
           ]);
           return reg ? "ready" : "timeout";
         });
-        expect(swState, "service worker active on local production builds").toBe("ready");
+        expect(swState, "service worker active on production builds").toBe("ready");
       }
       await context.close();
     } finally {

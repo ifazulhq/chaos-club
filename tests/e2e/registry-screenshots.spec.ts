@@ -35,10 +35,11 @@ async function revealAll(page: Page) {
   await page.evaluate(async () => {
     const step = window.innerHeight * 0.6;
     for (let y = 0; y <= document.body.scrollHeight; y += step) {
-      window.scrollTo(0, y);
+      window.scrollTo({ top: y, behavior: "instant" });
       await new Promise((resolve) => setTimeout(resolve, 120));
     }
-    window.scrollTo(0, 0);
+    (document.activeElement as HTMLElement | null)?.blur();
+    window.scrollTo({ top: 0, behavior: "instant" });
   });
   await page.waitForTimeout(900);
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
@@ -57,10 +58,11 @@ test("games library lists all eight registry games at every breakpoint", async (
 
   for (const { width, height } of BREAKPOINTS) {
     await page.setViewportSize({ width, height });
-    await page.goto("/games", { waitUntil: "networkidle" });
+    await page.goto("/games", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".app-game-card")).toHaveCount(8);
-    await expect(page.locator(".app-game-card", { hasText: "Hot Takes" })).toBeVisible();
-    await expect(page.locator(".app-game-card", { hasText: "Superlatives" })).toBeVisible();
+    for (const name of ["Hot Takes", "Superlatives", "Draw and Guess", "Chaos Roulette"]) {
+      await expect(page.getByRole("heading", { level: 3, name, exact: true })).toBeVisible();
+    }
     await revealAll(page);
     expect(await overflow(page), `horizontal overflow at ${width}px`).toBeLessThanOrEqual(1);
     await page.screenshot({ path: path.join(SHOT_DIR, `games-${width}.png`), fullPage: true });
@@ -76,7 +78,7 @@ test("landing showcase renders the eight-game lineup at every breakpoint", async
 
   for (const { width, height } of BREAKPOINTS) {
     await page.setViewportSize({ width, height });
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     await page.addStyleTag({ content: ".nav-shell{visibility:hidden}" });
     const showcase = page.locator("#games");
     await expect(showcase.locator(".game-card")).toHaveCount(8);
@@ -96,7 +98,7 @@ test("new game detail pages render their registry metadata", async ({ page }) =>
   for (const slug of ["hot-takes", "superlatives"]) {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-      await page.goto(`/games/${slug}`, { waitUntil: "networkidle" });
+      await page.goto(`/games/${slug}`, { waitUntil: "domcontentloaded" });
       await expect(page.locator(".app-detail-page")).toBeVisible();
       await expect(page.locator("h1.app-page-title")).toBeVisible();
       await revealAll(page);

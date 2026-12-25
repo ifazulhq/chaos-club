@@ -48,7 +48,9 @@ async function newPlayer(
     deviceScaleFactor: 2,
     isMobile: viewport.width < 700,
     hasTouch: viewport.width < 700,
-    extraHTTPHeaders: secret ? { "x-vercel-protection-bypass": secret } : {},
+    extraHTTPHeaders: secret
+      ? { "x-vercel-protection-bypass": secret, "x-vercel-set-bypass-cookie": "true" }
+      : {},
   });
   await context.addInitScript(() => sessionStorage.setItem("chaos-booted", "1"));
 

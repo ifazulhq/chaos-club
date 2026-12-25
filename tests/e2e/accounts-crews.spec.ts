@@ -49,7 +49,9 @@ async function newContext(
 ): Promise<BrowserContext> {
   const context = await browser.newContext({
     viewport,
-    extraHTTPHeaders: secret ? { "x-vercel-protection-bypass": secret } : {},
+    extraHTTPHeaders: secret
+      ? { "x-vercel-protection-bypass": secret, "x-vercel-set-bypass-cookie": "true" }
+      : {},
   });
   await context.addInitScript(() => sessionStorage.setItem("chaos-booted", "1"));
   return context;
@@ -468,21 +470,20 @@ test("recap states: waiting room, unknown and malformed codes", async ({ browser
     // so assert the rendered state and noindex rather than a status code.
     const unknown = await apiGet(host.context.request, "/results/ZZZZZZ");
     const unknownHtml = await unknown.text();
-    expect(
-      unknown.status() === 404 || unknownHtml.includes("went dark"),
-      `unknown recap renders not-found (status ${unknown.status()})`,
-    ).toBe(true);
     expect(unknownHtml).toMatch(/<meta name="robots" content="noindex/i);
 
     const invalid = await apiGet(host.context.request, "/results/abc");
     const invalidHtml = await invalid.text();
-    expect(
-      invalid.status() === 404 || invalidHtml.includes("went dark"),
-      `malformed recap code renders not-found (status ${invalid.status()})`,
-    ).toBe(true);
+    expect(invalidHtml).toMatch(/<meta name="robots" content="noindex/i);
 
     const page = await host.context.newPage();
     const errors = trackErrors(page);
+    for (const code of ["ZZZZZZ", "abc"]) {
+      await page.goto(`/results/${code}`, { waitUntil: "domcontentloaded" });
+      await expect(
+        page.getByRole("heading", { level: 1, name: /this room.*went dark/i }),
+      ).toBeVisible();
+    }
     await page.goto(`/results/${roomCode}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(".room-closed")).toBeVisible();
     await expect(page.locator(".room-closed")).toContainText("still running", { ignoreCase: true });

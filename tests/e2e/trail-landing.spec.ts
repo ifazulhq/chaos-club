@@ -58,7 +58,7 @@ test.describe("arcade trail landing", () => {
 
     for (const { width, height } of BREAKPOINTS) {
       await page.setViewportSize({ width, height });
-      await page.goto("/arcade", { waitUntil: "networkidle" });
+      await page.goto("/arcade", { waitUntil: "domcontentloaded" });
       await expect(
         page.getByRole("heading", { level: 1, name: /your squad\. your arena\. your chaos\./i }),
       ).toBeVisible();
@@ -89,7 +89,7 @@ test.describe("arcade trail landing", () => {
   }) => {
     const errors = trackErrors(page);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/arcade", { waitUntil: "networkidle" });
+    await page.goto("/arcade", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".arcade-open-field")).toBeVisible();
     await page.waitForTimeout(1_300);
 
@@ -185,7 +185,7 @@ test.describe("arcade trail landing", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
-    await page.goto("/arcade", { waitUntil: "networkidle" });
+    await page.goto("/arcade", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".arcade-touch-stage")).toBeVisible();
     await page
       .locator(".arcade-touch-stage")
@@ -204,7 +204,7 @@ test.describe("arcade trail landing", () => {
     });
     const touchPage = await context.newPage();
     const errors = trackErrors(touchPage);
-    await touchPage.goto("/arcade", { waitUntil: "networkidle" });
+    await touchPage.goto("/arcade", { waitUntil: "domcontentloaded" });
     await expect(touchPage.locator(".arcade-touch-stage")).toBeHidden();
     await expect(
       touchPage.locator(".arcade-open-field .arcade-reticle-core"),
@@ -239,7 +239,7 @@ test.describe("arcade trail landing", () => {
     const page = await context.newPage();
     const errors = trackErrors(page);
 
-    await page.goto("/arcade", { waitUntil: "networkidle" });
+    await page.goto("/arcade", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".arcade-touch-stage")).toBeVisible();
     await expect(page.locator(".arcade-open-field")).toBeHidden();
 
@@ -300,7 +300,7 @@ test.describe("reduced motion", () => {
   test("shows a static gallery with no animated trail", async ({ page }) => {
     const errors = trackErrors(page);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/arcade", { waitUntil: "networkidle" });
+    await page.goto("/arcade", { waitUntil: "domcontentloaded" });
 
     await expect(page.locator(".arcade-open-field .arcade-static-spotlight")).toBeVisible();
     await expect(page.locator(".trail-layer")).toHaveCount(0);
@@ -323,7 +323,7 @@ test.describe("home landing", () => {
     mkdirSync(SHOT_DIR, { recursive: true });
 
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("heading", {
         level: 1,
@@ -335,7 +335,7 @@ test.describe("home landing", () => {
     await page.screenshot({ path: path.join(SHOT_DIR, "home-1440.png") });
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForTimeout(1_300);
     await page.screenshot({ path: path.join(SHOT_DIR, "home-390.png") });
 
