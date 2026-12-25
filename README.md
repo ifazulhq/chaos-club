@@ -23,6 +23,8 @@ CHAOS CLUB is a server-authoritative multiplayer party game platform. Up to eigh
 | **Rapid Fire Trivia**    | 2–8     | 10     | Server-checked answers with a speed bonus for fast brains.            |
 | **Hot Takes**            | 3–8     | 8      | Agree or disagree with a spicy take, and back the room's majority.    |
 | **Superlatives**         | 4–8     | 8      | Vote for the friend most likely to own the ridiculous award.          |
+| **Draw and Guess**       | 3–8     | 6      | One rotating artist draws a secret word; everyone else races to guess. |
+| **Chaos Roulette**       | 3–8     | 6      | A wheel spins a random mini-game each round — WYR, Hot Takes, Superlatives or Trivia. |
 
 Round timers are owned by the server per game (submission / reveal / scoring / prep / countdown), and any phase fast-forwards the moment every player has locked in — no dead time waiting on a clock.
 
@@ -40,6 +42,16 @@ Shareable match recap (Phase 5):
 
 ![Match recap page with standings, crew tag and share actions](docs/screenshots/phase-5/results-1440.png)
 
+Draw and Guess and Chaos Roulette (Phase 6):
+
+![Draw and Guess artist canvas on a phone](docs/screenshots/phase-6/draw-drawer-390.png)
+
+![Chaos Roulette spin and reveal](docs/screenshots/phase-6/roulette-prompt-390.png)
+
+Bengali UI:
+
+![CHAOS CLUB landing page in Bengali](docs/screenshots/phase-6/home-bn-1440.png)
+
 ## Highlights
 
 - **Server-authoritative state machine** — `WAITING → STARTING → ROUND_SUBMISSION → ROUND_REVEAL → ROUND_SCORING → FINISHED`, advanced by the `tick_room` Postgres function with server-set deadlines.
@@ -50,6 +62,11 @@ Shareable match recap (Phase 5):
 - **Recovery-key accounts** — claiming an account shows a 16-character key once; only a peppered HMAC is stored. Recovering on another device re-signs the same guest id, so lifetime stats, history and crews follow. No email, no password, no Supabase auth.
 - **Crews and leaderboards** — create or join a crew with a 6-character code, tag rooms with your crew before the first round, and track lifetime standings on the global board and per-crew boards.
 - **Shareable recap cards** — every finished match has a public `/results/[code]` page (nicknames and scores only, no guest ids, `noindex`) plus a generated 1200×630 Open Graph / Twitter card you can copy, share or download.
+- **Draw and Guess** — the artist rotates every round, only the drawer sees the secret word, and strokes are validated and stored server-side; guesses are normalised server-side before scoring.
+- **Chaos Roulette** — each round the server picks a mini-game (Would You Rather, Hot Takes, Superlatives or Rapid-Fire Trivia) with no back-to-back repeats; per-engine scoring keeps points comparable across the wheel.
+- **Installable PWA** — web app manifest, four icons, a production service worker with versioned caches and an offline fallback page (`/offline.html`) that works with zero network.
+- **English + Bengali UI** — translated landing copy, navigation, page headings and create/join forms with a header language switcher; Bengali auto-detects from the browser, falls back to English, and persists via cookie/localStorage. Gameplay, game content and some account/crew panels remain English.
+- **First-party analytics** — page views use `POST /api/events`; room lifecycle events (created, joined, started, finished) are recorded directly by the server in Supabase `analytics_events`. The client uses a random first-party visitor id, no third-party script, and skips localhost / Do Not Track traffic.
 - **Defense in depth** — Postgres RLS per role, rate-limited APIs, Zod-validated payloads, no secrets on the client.
 
 ## Tech stack
@@ -77,6 +94,8 @@ Scoring per game:
 - **Rapid Fire Trivia** — 100 per correct answer + `round(50 × (1 − response_ms / 15000))` speed bonus.
 - **Hot Takes** — 50 for the vote + 100 for backing the majority.
 - **Superlatives** — 100 for the top-voted player + 25 for everyone who voted the winner.
+- **Draw and Guess** — 100 per correct guess + up to 100 speed bonus; the artist earns 50 for every player who solves the drawing.
+- **Chaos Roulette** — each round uses its mini-game's scoring: WYR/Hot Takes (vote +50, majority +100), Superlatives (lead +100, caller +25) and Trivia (+100 correct, up to +50 speed).
 
 ## Project structure
 
@@ -85,25 +104,34 @@ src/
 ├─ app/                  # App Router pages + API route handlers
 │  ├─ (app)/             # Landing, games, create/join, room lobby, /room/[code]/play,
 │  │                     # /crews, /leaderboard, /profile, /recover, /results/[code]
-│  └─ api/rooms/         # join, start, submissions, guesses, tick, heartbeat, cancel, crew
+│  └─ api/rooms/         # join, start, submissions, guesses, draw-guesses, tick, heartbeat, cancel, crew
 │     api/account/       # claim, rotate, recover
 │     api/crews/         # create, join, leave, disband
 │     api/leaderboard/   # global and per-crew boards
+│     api/events/        # first-party page-view beacon
 ├─ components/
 │  ├─ play/              # Round play UI + realtime sync hook per game
 │  ├─ room/              # Lobby, presence, lifecycle controls
 │  ├─ app/               # Forms, guest chip, identity fields, crews, profile, recap actions
-│  └─ landing/           # Cinematic landing page
+│  ├─ landing/           # Cinematic landing page
+│  ├─ pwa/               # Production service-worker registration
+│  ├─ analytics/         # Client page-view tracker
+│  └─ i18n/              # Language switcher
+├─ games/                # Per-game registry entries: draw-and-guess, chaos-roulette, etc.
+├─ i18n/                 # English + Bengali dictionaries, locale provider, <T /> helper
 ├─ lib/
 │  ├─ rooms/             # Room service, context, snapshot types
 │  ├─ accounts/          # Recovery-key hashing + account service
 │  ├─ crews/             # Crews, leaderboard and room-tag service
 │  ├─ recaps/            # Match recap schema, service and formatting
+│  ├─ analytics/         # First-party event recording service
 │  ├─ supabase/          # Browser + server (service-role) clients
 │  └─ realtime/          # Broadcast helpers
 └─ config/               # Game catalogue
 assets/fonts/            # OFL display fonts read only by the recap OG image route
+public/                  # PWA manifest icons, service worker, offline shell, arcade doodles
 supabase/migrations/     # Schema, engine functions, RLS, seeded prompts
+supabase/rollback/       # Manual rollback scripts for every migration
 docs/screenshots/        # Live deployment captures used in this README
 docs/ASSETS.md           # Font, icon and artwork license inventory
 ```
@@ -184,4 +212,7 @@ The live deployment runs on Vercel with a hosted Supabase project.
 - The recovery key is shown once and stored only as a peppered HMAC-SHA256 digest. Account, crew and recap endpoints never return key material or other players' guest ids.
 - Recap cards read their display fonts from `assets/fonts/` at request time in the OG route only; they are never served as web fonts. See [docs/ASSETS.md](docs/ASSETS.md).
 - If every client disconnects mid-round, the clock pauses; the next tick fast-forwards the room when someone returns.
-- Verified end-to-end with multi-browser Puppeteer matches against both local Supabase and the production deployment.
+- The service worker (`public/sw.js`) registers only in production builds; it precaches the offline shell, manifest and icons, never caches `/api/` responses, and serves `/offline.html` for failed navigations.
+- Analytics are first-party only: the client beacon posts `page_view` to `POST /api/events` (skipped on localhost and when Do Not Track is set), while room lifecycle events are recorded server-side. The visitor id is a random local UUID stored in `localStorage`/cookie (`chaos-visitor`), with no third-party script.
+- i18n scope: landing copy, navigation, page headings, FAQ, steps and create/join forms are translated (English + Bengali). Game registry data, prompt/word content, gameplay HUD, Crew/Profile/Leaderboard panel bodies, recovery-form internals and some guest errors remain English.
+- Verified end-to-end with multi-browser Playwright matches against local Supabase, the Vercel preview and the production deployment.
